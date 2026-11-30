@@ -1,5 +1,6 @@
 export type StatusPedido = "Novo" | "Roteirizado" | "EmRota" | "Entregue" | "Ocorrencia" | "Cancelado";
 export type ModalidadePedido = "MesmoDia" | "Agendada" | "Retirada";
+export type CanalPedido = "Manual" | "Planilha" | "Api";
 export type StatusGeocodificacao = "Pendente" | "Ok" | "Revisar" | "Falhou";
 
 // Abas da tela (parâmetro situacao da API; "todos" = sem filtro)
@@ -13,11 +14,26 @@ export type SituacaoPedido =
   | "ocorrencias"
   | "cancelados";
 
+// Quem levou o pedido e a avaliação da rota (a loja avalia a rota inteira)
+export interface EntregaPedido {
+  rotaId: string;
+  rotaStatus: string;
+  entregadorId: string;
+  entregadorNome: string;
+  entregadorNotaMedia: number | null; // nota geral, de todas as lojas
+  entregadorTotalAvaliacoes: number;
+  avaliacaoNota: number | null; // nota que esta loja deu para a rota
+  avaliacaoComentario: string | null;
+  podeAvaliar: boolean;
+}
+
 // Item de GET /api/Pedidos
 export interface PedidoResumo {
   id: string;
   numeroPedido: number;
   numeroExterno: string | null;
+  // De onde veio o pedido; "Api" = integração com o sistema da loja
+  canal: CanalPedido;
   status: StatusPedido;
   modalidade: ModalidadePedido;
   clienteNome: string;
@@ -35,6 +51,7 @@ export interface PedidoResumo {
   pronto: boolean;
   problemas: string[];
   avisos: string[];
+  entrega: EntregaPedido | null;
 }
 
 export interface ListaPedidos {
@@ -57,7 +74,8 @@ export interface EventoPedido {
 
 // GET /api/Pedidos/{id}
 export interface PedidoDetalhe extends Omit<PedidoResumo, "numero"> {
-  canal: string;
+  // Id do pedido no sistema da loja (integração e planilha)
+  idExterno: string | null;
   origemId: string;
   origemNome: string;
   clienteTelefone: string | null;

@@ -1,0 +1,101 @@
+.bloco {
+  flex-shrink: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-fundo-claro);
+}
+
+.resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacamento-sm);
+  padding: var(--espacamento-xs) var(--espacamento-sm);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-semi-negrito);
+  color: var(--cor-perigo);
+  cursor: pointer;
+  list-style: none;
+}
+
+.resumo::-webkit-details-marker {
+  display: none;
+}
+
+.resumo > span::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: var(--espacamento-xs);
+  transition: var(--transicao-padrao);
+}
+
+.bloco[open] .resumo > span::before {
+  transform: rotate(90deg);
+}
+
+.fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--espacamento-sm) var(--espacamento-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-xs);
+  max-height: 160px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-secundaria-verde) transparent;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espacamento-xs) var(--espacamento-sm);
+  background-color: var(--cor-superficie-branca);
+  border-radius: calc(var(--raio-pequeno) - 0.25rem);
+  text-decoration: none;
+  transition: var(--transicao-padrao);
+}
+
+.item:hover {
+  background-color: var(--cor-fundo-input);
+}
+
+.titulo {
+  display: flex;
+  gap: var(--espacamento-sm);
+  min-width: 0;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.numero {
+  font-weight: var(--peso-semi-negrito);
+  flex-shrink: 0;
+}
+
+.cliente {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.motivo {
+  font-family: var(--fonte-texto);
+  font-size: calc(var(--tamanho-texto-auxiliar) - 0.05rem);
+  color: var(--cor-texto-secundario);
+}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import type { ReactNode } from "react";
-import { TbBuildingSkyscraper, TbBuildingWarehouse, TbId, TbLock, TbUsers } from "react-icons/tb";
+import { TbBuildingSkyscraper, TbBuildingWarehouse, TbId, TbLock, TbPlugConnected, TbUsers } from "react-icons/tb";
 import type { IconType } from "react-icons";
 import { useAuth } from "@/hooks/useAuth";
 import styles from "./abasConfiguracao.module.css";
@@ -16,9 +16,10 @@ interface Aba {
 
 const ABAS: Aba[] = [
   { rota: "/painelEmpresa/configuracao/perfil", nome: "Perfil", Icone: TbUsers, somenteAdmin: false },
-  { rota: "/painelEmpresa/configuracao/entregadores", nome: "Entregadores", Icone: TbId, somenteAdmin: true, emBreve: true },
+  { rota: "/painelEmpresa/configuracao/entregadores", nome: "Entregadores", Icone: TbId, somenteAdmin: true },
   { rota: "/painelEmpresa/configuracao/origens", nome: "Origens", Icone: TbBuildingWarehouse, somenteAdmin: true },
   { rota: "/painelEmpresa/configuracao/empresas", nome: "Empresas", Icone: TbBuildingSkyscraper, somenteAdmin: true },
+  { rota: "/painelEmpresa/configuracao/integracoes", nome: "Integrações", Icone: TbPlugConnected, somenteAdmin: true },
 ];
 
 // Barra de abas das Configurações. Funcionário só tem "Perfil", então a barra nem aparece para ele.

@@ -21,6 +21,7 @@ interface TabelaPedidosProps {
   onSelecionarTodosProntos: () => void;
   onLimparSelecao: () => void;
   selecionandoTodos: boolean;
+  modoEntregues?: boolean;
 }
 
 export default function TabelaPedidos({
@@ -39,6 +40,7 @@ export default function TabelaPedidos({
   onSelecionarTodosProntos,
   onLimparSelecao,
   selecionandoTodos,
+  modoEntregues = false,
 }: TabelaPedidosProps) {
   const prontos = (pedidos ?? []).filter((p) => p.pronto);
   const todosMarcados = prontos.length > 0 && prontos.every((p) => selecionados.has(p.id));
@@ -73,12 +75,21 @@ export default function TabelaPedidos({
             aria-label="Selecionar todos os pedidos prontos"
           />
         </label>
-        <div className={styles.colunas}>
+        <div className={`${styles.colunas} ${modoEntregues ? styles.colunasEntregues : ""}`}>
           <span>Pedido</span>
           <span>Cliente</span>
           <span className={styles.colunaEndereco}>Endereço</span>
-          <span className={styles.colunaBairro}>Bairro</span>
-          <span className={styles.colunaPeso}>Peso</span>
+          {modoEntregues ? (
+            <>
+              <span className={styles.colunaBairro}>Entregador</span>
+              <span className={styles.colunaPeso}>Avaliação</span>
+            </>
+          ) : (
+            <>
+              <span className={styles.colunaBairro}>Bairro</span>
+              <span className={styles.colunaPeso}>Peso</span>
+            </>
+          )}
           <span className={styles.colunaStatus}><span>Status</span></span>
         </div>
         <span className={styles.colunaDetalhes}>Detalhes</span>
@@ -96,7 +107,8 @@ export default function TabelaPedidos({
         <>
           <ul className={`${styles.lista} ${carregandoPagina ? styles.listaCarregando : ""}`}>
             {pedidos.map((p) => (
-              <ItemPedido key={p.id} pedido={p} selecionado={selecionados.has(p.id)} onAlternar={onAlternar} onAbrir={onAbrir} />
+              <ItemPedido key={p.id} pedido={p} selecionado={selecionados.has(p.id)} onAlternar={onAlternar} onAbrir={onAbrir}
+                modoEntregues={modoEntregues} />
             ))}
           </ul>
           <footer className={styles.rodape}>

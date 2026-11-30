@@ -16,6 +16,8 @@ interface CardRotasGeradasProps {
   // Rotas que ainda podem ser canceladas (não ofertadas) e a ação de cancelar
   idsCancelaveis?: string[];
   onCancelarRota?: (id: string) => Promise<void>;
+  // Bloco abaixo da mensagem (ex.: pedidos que ficaram de fora)
+  aviso?: ReactNode;
 }
 
 export default function CardRotasGeradas({
@@ -27,6 +29,7 @@ export default function CardRotasGeradas({
   carregando,
   idsCancelaveis = [],
   onCancelarRota,
+  aviso,
 }: CardRotasGeradasProps) {
   return (
     <article className={styles.rotasGeradas}>
@@ -48,6 +51,8 @@ export default function CardRotasGeradas({
           {mensagem.texto}
         </p>
       )}
+
+      {aviso}
 
       {!carregando && rotas.length === 0 && (
         <p style={{ margin: 0, fontFamily: "var(--fonte-texto)", color: "var(--cor-texto-secundario)" }}>

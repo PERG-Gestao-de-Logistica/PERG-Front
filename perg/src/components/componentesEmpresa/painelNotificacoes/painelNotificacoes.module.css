@@ -1,0 +1,219 @@
+.painel {
+  position: absolute;
+  top: calc(100% + var(--espacamento-sm));
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-sm);
+  width: min(24rem, 92vw);
+  max-height: min(34rem, 80dvh);
+  padding: var(--espacamento-md);
+  background-color: var(--cor-superficie-branca);
+  border-radius: var(--raio-padrao);
+  box-shadow: var(--sombra-modal);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacamento-sm);
+}
+
+.cabecalho h2 {
+  font-size: var(--tamanho-titulo-card);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cor-secundaria-verde);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-semi-negrito);
+  cursor: pointer;
+}
+
+.link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.link:disabled {
+  color: var(--cor-texto-secundario);
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Mesmo visual das abas de Pedidos, menores */
+.abas {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: var(--espacamento-xs);
+  padding: var(--espacamento-xs);
+  border-radius: var(--raio-padrao);
+  background-color: var(--cor-fundo-claro);
+}
+
+.aba {
+  padding: var(--espacamento-xs) 0.75rem;
+  border: none;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--cor-primaria-verde-escuro);
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--tamanho-texto) - 0.15rem);
+  font-weight: var(--peso-semi-negrito);
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+}
+
+.aba:hover:not(.abaAtiva) {
+  background-color: var(--cor-fundo-verde-claro);
+}
+
+.abaAtiva {
+  background-color: var(--cor-primaria-verde-escuro);
+  color: var(--cor-texto-branco);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-xs);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-secundaria-verde) transparent;
+}
+
+.item {
+  display: flex;
+  /* Ícone e bolinha centralizados na altura do cartão */
+  align-items: center;
+  gap: var(--espacamento-sm);
+  width: 100%;
+  padding: var(--espacamento-sm) var(--espacamento-md);
+  border: 1px solid transparent;
+  border-radius: var(--raio-pequeno);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+}
+
+.item:hover {
+  background-color: var(--cor-fundo-claro);
+}
+
+/* Não lida: cartão verde-claro com borda, separado do próximo */
+.naoLida,
+.naoLida:hover {
+  background-color: var(--cor-fundo-verde-claro);
+  border-color: rgba(1, 128, 118, 0.18);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-width: 2.25rem;
+  border-radius: 50%;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.alerta {
+  background-color: var(--fundo-status-ocorrencia);
+  color: var(--cor-status-ocorrencia);
+}
+
+.sucesso {
+  background-color: var(--fundo-status-entregue);
+  color: var(--cor-secundaria-verde);
+}
+
+.neutro {
+  background-color: var(--cor-fundo-input);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--fonte-texto);
+}
+
+.texto strong {
+  font-family: var(--fonte-texto);
+  font-size: calc(var(--tamanho-texto) - 0.1rem);
+  font-weight: var(--peso-regular);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.naoLida .texto strong {
+  font-weight: var(--peso-semi-negrito);
+}
+
+.texto small {
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+}
+
+.texto time {
+  margin-top: 2px;
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-secundaria-verde);
+}
+
+.bolinha {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--cor-secundaria-verde);
+  flex-shrink: 0;
+}
+
+.vazio {
+  margin: 0;
+  padding: var(--espacamento-lg) 0;
+  text-align: center;
+  font-family: var(--fonte-texto);
+  font-size: calc(var(--tamanho-texto) - 0.1rem);
+  color: var(--cor-texto-secundario);
+}
+
+.carregando {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-sm);
+}
+
+.rodape {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--espacamento-xs);
+  border-top: 1px solid rgba(148, 147, 152, 0.3);
+}
+
+/* Toast (react-toastify): ícone + texto, no mesmo visual da lista */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-sm);
+}
+
+.verMais {
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-semi-negrito);
+  color: var(--cor-secundaria-verde);
+}

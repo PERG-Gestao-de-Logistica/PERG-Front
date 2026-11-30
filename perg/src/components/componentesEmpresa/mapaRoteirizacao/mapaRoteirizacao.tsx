@@ -73,13 +73,27 @@ function Enquadrar({
 
   useEffect(() => {
     const pontos = (rotaAtiva ? [rotaAtiva] : rotas).flatMap((r) => r.coordenadas);
+    // Sem animação: se o mapa for desmontado no meio do zoom (troca de tela, nova roteirização),
+    // o Leaflet quebra com "_leaflet_pos" ao terminar a transição
     if (pontos.length > 1) {
-      map.fitBounds(L.latLngBounds([...pontos, centro]), { padding: [40, 40], maxZoom: 16 });
+      map.fitBounds(L.latLngBounds([...pontos, centro]), { padding: [40, 40], maxZoom: 16, animate: false });
     } else {
-      map.setView(centro, 13);
+      map.setView(centro, 13, { animate: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, chaveRotas, rotaAtiva?.id, centro[0], centro[1]]);
+
+  // Ao sair, para qualquer animação em andamento (ex.: botão de centralizar)
+  useEffect(
+    () => () => {
+      try {
+        map.stop();
+      } catch {
+        // mapa já removido
+      }
+    },
+    [map]
+  );
 
   return null;
 }

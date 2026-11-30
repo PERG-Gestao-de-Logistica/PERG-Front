@@ -150,3 +150,14 @@
     display: none;
   }
 }
+
+/* Aba Entregues: mesmas colunas da linha (itemPedido .conteudoEntregues) */
+.colunasEntregues {
+  grid-template-columns: 5.5rem minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 1.4fr) 7rem 9.5rem;
+}
+
+@media (max-width: 900px) {
+  .colunasEntregues {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  }
+}

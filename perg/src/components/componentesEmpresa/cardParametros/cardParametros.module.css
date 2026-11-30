@@ -34,6 +34,19 @@
   text-overflow: ellipsis;
 }
 
+.avisoProblemas {
+  margin-top: calc(-1 * var(--espacamento-xs));
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-semi-negrito);
+  color: var(--cor-perigo);
+  text-decoration: none;
+}
+
+.avisoProblemas:hover {
+  text-decoration: underline;
+}
+
 .blocoParametro {
   display: flex;
   flex-direction: column;

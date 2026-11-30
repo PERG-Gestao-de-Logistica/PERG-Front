@@ -54,6 +54,14 @@ export interface CriarRoteirizacao {
   objetivo: ObjetivoRoteirizacao;
 }
 
+// Pedido que não entrou em nenhuma rota, com o motivo
+export interface PedidoForaDaRota {
+  pedidoId: string;
+  numeroPedido: number;
+  clienteNome: string;
+  motivo: string;
+}
+
 export interface Roteirizacao {
   id: string;
   origemId: string;
@@ -65,7 +73,7 @@ export interface Roteirizacao {
     kmTotal: number;
     duracaoTotalS: number;
     distanciasEstimadas: boolean;
-    pedidosForaDaRota: { pedidoId: string; numeroPedido: number; motivo: string }[];
+    pedidosForaDaRota: PedidoForaDaRota[];
   } | null;
   rotas: Rota[];
 }
@@ -82,10 +90,28 @@ export interface PosicaoEntregador {
 }
 
 // GET /api/Entregadores (rede)
+// Disponivel = receberia a oferta da loja agora (expediente aberto, livre e no raio); Longe = livre, fora do raio
+export type SituacaoEntregadorRede = "Disponivel" | "EmRota" | "OutraLoja" | "Offline" | "Longe";
+
+// GET /api/Entregadores: entregadores ativos da rede, vistos pela loja
 export interface EntregadorRede {
   id: string;
   nome: string;
+  fotoChave: string | null;
   veiculoTipo: TipoVeiculo | null;
   veiculoPlaca: string | null;
+  veiculoVerificado: boolean;
+  cnhVerificada: boolean;
+  totalEntregas: number;
+  taxaSucesso: number | null; // 0 a 1
+  notaMedia: number | null;
+  totalAvaliacoes: number;
+  tempoAceiteMedioS: number | null;
   favorito: boolean;
+  // Só com esta loja
+  entregasComLoja: number;
+  taxaSucessoComLoja: number | null; // 0 a 1
+  ultimaEntregaComLoja: string | null;
+  situacao: SituacaoEntregadorRede;
+  distanciaOrigemKm: number | null;
 }

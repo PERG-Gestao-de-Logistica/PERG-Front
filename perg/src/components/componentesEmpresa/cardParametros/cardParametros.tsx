@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FaCar, FaMotorcycle, FaTruck, FaBicycle } from "react-icons/fa";
 import { IoFlash } from "react-icons/io5";
 import { TbSteeringWheel } from "react-icons/tb";
@@ -20,7 +21,11 @@ export interface VeiculoDisponivel {
 }
 
 interface CardParametrosProps {
-  totalPedidos: number;
+  // Prontos = entram na próxima roteirização; novos = todos ainda sem rota
+  pedidosProntos: number;
+  pedidosNovos: number;
+  // Novos com problema (endereço, janela...) que não vão entrar
+  pedidosComProblema?: number;
   centroDistribuicao: string;
   prioridade: string;
   onChangePrioridade: (novaPrioridade: string) => void;
@@ -31,7 +36,9 @@ interface CardParametrosProps {
 }
 
 export default function CardParametros({
-  totalPedidos,
+  pedidosProntos,
+  pedidosNovos,
+  pedidosComProblema = 0,
   centroDistribuicao,
   prioridade,
   onChangePrioridade,
@@ -44,9 +51,16 @@ export default function CardParametros({
       <header className={styles.cabecalhoCard}>
         <h3>Parâmetros</h3>
         <p>
-          {totalPedidos} pedidos · {centroDistribuicao}
+          {pedidosProntos} {pedidosProntos === 1 ? "pronto" : "prontos"} · {pedidosNovos}{" "}
+          {pedidosNovos === 1 ? "novo" : "novos"} · {centroDistribuicao}
         </p>
       </header>
+
+      {pedidosComProblema > 0 && (
+        <Link href="/painelEmpresa/pedidos?aba=problemas" className={styles.avisoProblemas}>
+          {pedidosComProblema} {pedidosComProblema === 1 ? "pedido com problema não vai entrar" : "pedidos com problema não vão entrar"} nas rotas · Ver pedidos
+        </Link>
+      )}
 
       <section className={styles.blocoParametro}>
         <h4 className={styles.subtitulo}>Priorizar</h4>
