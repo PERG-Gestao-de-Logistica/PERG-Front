@@ -1,3 +1,7 @@
+.area {
+  position: relative;
+}
+
 .botao {
   position: relative;
   display: flex;
@@ -13,7 +17,8 @@
   border-radius: var(--raio-pequeno);
 }
 
-.botao:hover {
+.botao:hover,
+.botaoAberto {
   background-color: var(--cor-fundo-verde-claro);
   border-color: var(--cor-secundaria-verde);
 }

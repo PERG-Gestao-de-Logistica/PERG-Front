@@ -10,8 +10,6 @@
 }
 
 .botoesFiltro {
-    /* Mesma altura para os filtros da esquerda e os veículos da direita */
-    --altura-filtros: calc(var(--altura-botao-medio) + 0.25rem);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -21,93 +19,62 @@
     min-width: 0;
 }
 
-.filtro {
+/* Mesmo visual das abas de Pedidos (abasPedidos): caixa branca com sombra e abas dentro */
+.filtro,
+.filtroVeiculos {
     display: inline-flex;
     align-items: center;
     gap: var(--espacamento-xs);
-    height: var(--altura-filtros);
     padding: var(--espacamento-xs);
     background-color: var(--cor-superficie-branca);
     border-radius: var(--raio-padrao);
     box-shadow: var(--sombra-card);
     max-width: 100%;
+    min-width: 0;
     box-sizing: border-box;
 }
 
 .icone {
-    font-size: 1.05rem;
+    font-size: 0.95rem;
     flex-shrink: 0;
 }
 
-.botaoFiltro {
+.botaoFiltro,
+.botaoVeiculo {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--espacamento-xs);
-    height: 100%;
-    padding: 0 0.75rem;
-    background-color: transparent;
+    padding: var(--espacamento-sm) 0.75rem;
+    background: transparent;
     color: var(--cor-primaria-verde-escuro);
     border: none;
     border-radius: var(--raio-pequeno);
     font-family: var(--fonte-titulo);
     font-size: calc(var(--tamanho-texto) - 0.1rem);
     font-weight: var(--peso-semi-negrito);
-    cursor: pointer;
     white-space: nowrap;
+    cursor: pointer;
     transition: var(--transicao-padrao);
 }
 
-.botaoFiltro:hover:not(.botaoFiltroAtivo) {
-    background-color: var(--cor-fundo-claro);
+/* O texto fica em <span> (o <p> global tem fonte e altura de linha maiores e deixava a aba mais alta) */
+
+.botaoFiltro:hover:not(.botaoFiltroAtivo),
+.botaoVeiculo:hover:not(.botaoVeiculoAtivo) {
+    background-color: var(--cor-fundo-verde-claro);
+}
+
+.botaoFiltroAtivo,
+.botaoVeiculoAtivo {
+    background-color: var(--cor-primaria-verde-escuro);
+    color: var(--cor-texto-branco);
 }
 
 /* Número ao lado do nome, como nas abas de Pedidos: sem fundo e em negrito */
 .contador {
     font-family: var(--fonte-titulo);
     font-weight: var(--peso-negrito);
-}
-
-.botaoFiltroAtivo {
-    background-color: var(--cor-primaria-verde-escuro);
-    color: var(--cor-texto-branco);
-}
-
-.filtroVeiculos {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--espacamento-xs);
-}
-
-.botaoVeiculo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--espacamento-xs);
-    height: var(--altura-filtros);
-    padding: 0 0.75rem;
-    background-color: var(--cor-superficie-branca);
-    color: var(--cor-primaria-verde-escuro);
-    border: 1px solid var(--cor-borda);
-    border-radius: var(--raio-padrao);
-    font-family: var(--fonte-titulo);
-    font-size: calc(var(--tamanho-texto) - 0.1rem);
-    font-weight: var(--peso-semi-negrito);
-    box-shadow: var(--sombra-card);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: var(--transicao-padrao);
-}
-
-.botaoVeiculo:hover:not(.botaoVeiculoAtivo) {
-    background-color: var(--cor-fundo-claro);
-}
-
-.botaoVeiculoAtivo {
-    background-color: var(--cor-fundo-verde-claro);
-    border-color: var(--cor-secundaria-verde);
-    color: var(--cor-primaria-verde-escuro);
 }
 
 .gradePrincipal {
@@ -248,8 +215,7 @@
 
     .botaoFiltro {
         width: 100%;
-        padding: 0 var(--espacamento-xs);
-        border-radius: calc(var(--raio-padrao) - 0.25rem);
+        padding: var(--espacamento-sm) var(--espacamento-xs);
     }
 
     .filtroVeiculos {
@@ -261,11 +227,10 @@
 
     .botaoVeiculo {
         width: 100%;
-        padding: 0;
-        justify-content: center;
+        padding: var(--espacamento-sm) 0;
     }
 
-    .botaoVeiculo p {
+    .botaoVeiculo span {
         display: none;
     }
 

@@ -107,3 +107,16 @@
   align-items: center;
   gap: var(--espacamento-xs);
 }
+
+/* Bolinha colorida antes do texto (Disponível, Em rota, Outra loja, Offline/Longe) */
+.disponivel::before,
+.offline::before,
+.outraLoja::before,
+.emRotaAzul::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}

@@ -53,8 +53,22 @@
 }
 
 .numero {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacamento-xs);
   font-family: var(--fonte-texto);
   font-weight: var(--peso-regular);
+}
+
+/* Pedido que chegou pela integração */
+.seloApi {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: var(--cor-fundo-verde-claro);
+  color: var(--cor-primaria-verde-escuro);
+  font-size: 0.68rem;
+  font-weight: var(--peso-semi-negrito);
+  letter-spacing: 0.04em;
 }
 
 .cliente,
@@ -152,6 +166,70 @@
   .endereco,
   .bairro,
   .peso {
+    display: none;
+  }
+}
+
+/* Aba Entregues: entregador (com a nota geral) e a avaliação da rota no lugar de bairro e peso */
+.conteudoEntregues {
+  grid-template-columns: 5.5rem minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 1.4fr) 7rem 9.5rem;
+}
+
+.entregador {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-sm);
+  min-width: 0;
+}
+
+.entregadorNome {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notaGeral {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  font-size: calc(var(--tamanho-texto) - 0.1rem);
+  color: var(--cor-texto-secundario);
+}
+
+.notaGeral svg {
+  color: var(--cor-secundaria-verde);
+  font-size: 0.8rem;
+}
+
+.avaliacao {
+  display: flex;
+  align-items: center;
+}
+
+/* Parece botão: clicar na linha abre o pedido com as estrelas para avaliar */
+.chipAvaliar {
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--cor-secundaria-verde);
+  color: var(--cor-secundaria-verde);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-semi-negrito);
+}
+
+.semAvaliacao {
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 900px) {
+  .conteudoEntregues {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  }
+
+  .conteudoEntregues .entregador,
+  .conteudoEntregues .avaliacao {
     display: none;
   }
 }

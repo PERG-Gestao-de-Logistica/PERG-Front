@@ -10,6 +10,8 @@ import Esqueleto from "@/components/esqueleto/esqueleto";
 import { buscarCep } from "@/services/cepService";
 import { pedidosService } from "@/services/pedidosService";
 import { ocorrenciasService, type OcorrenciaLoja } from "@/services/ocorrenciasService";
+import { avaliacoesService } from "@/services/avaliacoesService";
+import Estrelas from "../estrelas/estrelas";
 import type { PedidoDetalhe } from "@/@types/pedido";
 import type { PontoMapa } from "@/@types/origem";
 import { NOME_GEOCODIFICACAO, NOME_MODALIDADE, NOME_OCORRENCIA, STATUS_TELA, dataHora, formatarPeso, textoJanela } from "@/utils/pedido";
@@ -96,9 +98,14 @@ export default function ModalDetalhePedido({ pedidoId, onFechar, onAlterado }: M
   // Ocorrência aberta do pedido (quando o status é Ocorrência)
   const [ocorrencia, setOcorrencia] = useState<OcorrenciaLoja | null>(null);
   const [confirmandoOcorrencia, setConfirmandoOcorrencia] = useState<"Reentregar" | "Cancelar" | null>(null);
+  // Avaliação do entregador (vale para a rota inteira)
+  const [notaEscolhida, setNotaEscolhida] = useState(0);
+  const [comentarioAvaliacao, setComentarioAvaliacao] = useState("");
 
   function aplicar(p: PedidoDetalhe) {
     setPedido(p);
+    setNotaEscolhida(0);
+    setComentarioAvaliacao("");
     setOcorrencia(null);
     setConfirmandoOcorrencia(null);
     if (p.status === "Ocorrencia") {
@@ -164,6 +171,22 @@ export default function ModalDetalhePedido({ pedidoId, onFechar, onAlterado }: M
       setMensagem({
         texto: acao === "Reentregar" ? "Pedido voltou para Novo: ele entra na próxima roteirização." : r.mensagem,
       });
+      onAlterado();
+    } catch (e) {
+      setMensagem({ texto: (e as Error).message, erro: true });
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function avaliarEntregador() {
+    if (!pedido?.entrega || notaEscolhida === 0) return;
+    setOcupado(true);
+    setMensagem(null);
+    try {
+      await avaliacoesService.avaliar(pedido.entrega.rotaId, notaEscolhida, comentarioAvaliacao.trim() || undefined);
+      aplicar(await pedidosService.obter(pedido.id));
+      setMensagem({ texto: "Avaliação enviada. Ela vale para todos os pedidos desta rota." });
       onAlterado();
     } catch (e) {
       setMensagem({ texto: (e as Error).message, erro: true });
@@ -410,6 +433,15 @@ export default function ModalDetalhePedido({ pedidoId, onFechar, onAlterado }: M
                         <dd>{pedido.volumes} {pedido.volumes === 1 ? "volume" : "volumes"} · {formatarPeso(pedido.pesoKg)}</dd>
                         <dt>Origem</dt>
                         <dd>{pedido.origemNome}</dd>
+                        {pedido.canal !== "Manual" && (
+                          <>
+                            <dt>Recebido por</dt>
+                            <dd>
+                              {pedido.canal === "Api" ? "Integração (API)" : "Planilha"}
+                              {pedido.idExterno && ` · id na loja: ${pedido.idExterno}`}
+                            </dd>
+                          </>
+                        )}
                         {pedido.observacoes && (
                           <>
                             <dt>Observações</dt>
@@ -418,6 +450,68 @@ export default function ModalDetalhePedido({ pedidoId, onFechar, onAlterado }: M
                         )}
                       </dl>
                     </section>
+
+                    {pedido.entrega && (
+                      <section className={styles.bloco} aria-label="Entregador e avaliação">
+                        <h3 className={styles.legenda}>Entregador</h3>
+                        <div className={styles.linhaEntregador}>
+                          <span className={styles.nomeEntregador}>{pedido.entrega.entregadorNome}</span>
+                          <span className={styles.notaGeral}>
+                            {pedido.entrega.entregadorNotaMedia != null ? (
+                              <>
+                                <Estrelas nota={pedido.entrega.entregadorNotaMedia} />
+                                <strong>{pedido.entrega.entregadorNotaMedia.toFixed(1).replace(".", ",")}</strong>
+                                <small>
+                                  nota geral · {pedido.entrega.entregadorTotalAvaliacoes}{" "}
+                                  {pedido.entrega.entregadorTotalAvaliacoes === 1 ? "avaliação" : "avaliações"}
+                                </small>
+                              </>
+                            ) : (
+                              <small>Ainda sem avaliações</small>
+                            )}
+                          </span>
+                        </div>
+
+                        {pedido.entrega.avaliacaoNota != null ? (
+                          <div className={styles.avaliacaoFeita}>
+                            <span className={styles.rotuloAvaliacao}>Sua avaliação desta rota</span>
+                            <Estrelas nota={pedido.entrega.avaliacaoNota} />
+                            {pedido.entrega.avaliacaoComentario && (
+                              <p className={styles.comentarioAvaliacao}>“{pedido.entrega.avaliacaoComentario}”</p>
+                            )}
+                          </div>
+                        ) : pedido.entrega.podeAvaliar ? (
+                          <div className={styles.avaliar}>
+                            <span className={styles.rotuloAvaliacao}>Como foi a entrega? A nota vale para a rota toda.</span>
+                            <Estrelas nota={notaEscolhida} onEscolher={setNotaEscolhida} desabilitado={ocupado} tamanho="grande" />
+                            {notaEscolhida > 0 && (
+                              <>
+                                <textarea
+                                  className={`${base.input} ${base.textarea}`}
+                                  placeholder="Comentário (opcional)"
+                                  maxLength={500}
+                                  value={comentarioAvaliacao}
+                                  onChange={(e) => setComentarioAvaliacao(e.target.value)}
+                                  aria-label="Comentário sobre a entrega"
+                                />
+                                <div className={styles.acoesOcorrencia}>
+                                  <button type="button" className={`${styles.botaoAcao} ${styles.botaoAcaoPrincipal}`}
+                                    onClick={avaliarEntregador} disabled={ocupado}>
+                                    Enviar avaliação
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        ) : (
+                          <p className={styles.rotuloAvaliacao}>
+                            {pedido.entrega.rotaStatus === "Concluida"
+                              ? "O prazo para avaliar esta rota (30 dias) já passou."
+                              : "Dá para avaliar o entregador quando a rota terminar."}
+                          </p>
+                        )}
+                      </section>
+                    )}
 
                     {pedido.status === "Ocorrencia" && (
                       <section className={styles.blocoOcorrencia} aria-label="Ocorrência na entrega">

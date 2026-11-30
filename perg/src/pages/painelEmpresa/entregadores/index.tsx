@@ -1,10 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { HiOutlineUsers } from "react-icons/hi2";
-import { FaRegHeart, FaMotorcycle, FaCarSide, FaTruck, FaBicycle, FaShuttleVan } from "react-icons/fa";
-import { PiClockClockwise } from "react-icons/pi";
-import { TbGridDots, TbUserCheck } from "react-icons/tb";
+import { FaMotorcycle, FaCarSide, FaTruck, FaBicycle, FaShuttleVan } from "react-icons/fa";
+import { TbGridDots } from "react-icons/tb";
 import type {
     Entregador,
     TipoVeiculoEntregador,
@@ -88,11 +86,11 @@ const OPCOES_VEICULO: {
     icone: typeof TbGridDots;
 }[] = [
         { id: "todos", label: "Todos", icone: TbGridDots },
-        { id: "moto", label: "Moto", icone: FaMotorcycle },
-        { id: "carro", label: "Carro", icone: FaCarSide },
-        { id: "bicicleta", label: "Bicicleta", icone: FaBicycle },
-        { id: "van", label: "Van", icone: FaShuttleVan },
-        { id: "caminhao", label: "Caminhão", icone: FaTruck },
+        { id: "moto", label: "Motos", icone: FaMotorcycle },
+        { id: "carro", label: "Carros", icone: FaCarSide },
+        { id: "bicicleta", label: "Bikes", icone: FaBicycle },
+        { id: "van", label: "Vans", icone: FaShuttleVan },
+        { id: "caminhao", label: "Caminhões", icone: FaTruck },
     ];
 
 export default function Entregadores() {
@@ -132,6 +130,16 @@ export default function Entregadores() {
 
     const entregadores = useMemo(() => (rede ?? []).map(paraTela), [rede]);
     const soPreferenciais = empresa?.somenteFavoritos ?? false;
+    // Tempo que só os preferenciais veem a oferta (configuração da empresa, padrão 2 min)
+    const segundosPreferenciais = empresa?.tempoOfertaFavoritosS ?? 120;
+    const tempoPreferenciais = segundosPreferenciais % 60 === 0
+        ? `${segundosPreferenciais / 60} min`
+        : `${segundosPreferenciais} s`;
+
+    const totalJaEntregaram = useMemo(
+        () => entregadores.filter((e) => (e.entregas ?? 0) > 0).length,
+        [entregadores]
+    );
 
     const totalDisponiveis = useMemo(
         () => entregadores.filter((e) => e.status === "disponivel").length,
@@ -260,8 +268,7 @@ export default function Entregadores() {
                             }`}
                         aria-pressed={filtroCategoria === "todos"}
                     >
-                        <HiOutlineUsers aria-hidden="true" className={styles.icone} />
-                        <p>Todos</p>
+                        <span>Todos</span>
                         <span className={styles.contador}>{rede === null ? "–" : entregadores.length}</span>
                     </button>
 
@@ -272,8 +279,7 @@ export default function Entregadores() {
                             }`}
                         aria-pressed={filtroCategoria === "preferidos"}
                     >
-                        <FaRegHeart aria-hidden="true" className={styles.icone} />
-                        <p>Preferenciais</p>
+                        <span>Preferenciais</span>
                         <span className={styles.contador}>{rede === null ? "–" : totalPreferidos}</span>
                     </button>
 
@@ -285,9 +291,20 @@ export default function Entregadores() {
                         aria-pressed={filtroCategoria === "disponiveis"}
                         title="Em expediente, livres e perto do seu ponto de coleta: recebem sua próxima oferta"
                     >
-                        <TbUserCheck aria-hidden="true" className={styles.icone} />
-                        <p>Disponíveis agora</p>
+                        <span>Disponíveis agora</span>
                         <span className={styles.contador}>{rede === null ? "–" : totalDisponiveis}</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setFiltroCategoria("jaEntregaram")}
+                        className={`${styles.botaoFiltro} ${filtroCategoria === "jaEntregaram" ? styles.botaoFiltroAtivo : ""
+                            }`}
+                        aria-pressed={filtroCategoria === "jaEntregaram"}
+                        title="Entregadores que já fizeram entregas para a sua loja"
+                    >
+                        <span>Já entregaram</span>
+                        <span className={styles.contador}>{rede === null ? "–" : totalJaEntregaram}</span>
                     </button>
                 </div>
 
@@ -308,7 +325,7 @@ export default function Entregadores() {
                             title={label}
                         >
                             <Icone aria-hidden="true" className={styles.icone} />
-                            <p>{label}</p>
+                            <span>{label}</span>
                         </button>
                     ))}
                 </section>
@@ -361,7 +378,7 @@ export default function Entregadores() {
                         <p>
                             {soPreferenciais
                                 ? "Ativado: apenas entregadores preferenciais recebem as novas rotas da loja."
-                                : "Desligado: preferenciais recebem a rota primeiro; se não aceitarem, ela vai para a rede PERG."}
+                                : `Desligado: preferenciais recebem a rota primeiro; se não aceitarem em ${tempoPreferenciais}, ela vai para a rede PERG.`}
                         </p>
                     </article>
                 </aside>

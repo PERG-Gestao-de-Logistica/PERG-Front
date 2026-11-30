@@ -1,0 +1,74 @@
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-xs);
+  padding: var(--espacamento-sm) var(--espacamento-md);
+  background-color: var(--cor-fundo-verde-claro);
+  border: var(--largura-borda) solid var(--cor-verde-destaque);
+  border-radius: var(--raio-pequeno);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--tamanho-texto) - 0.15rem);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.fechar {
+  display: inline-flex;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1.1rem;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-sm);
+  min-width: 0;
+}
+
+.valor {
+  flex: 1;
+  min-width: 0;
+  padding: var(--espacamento-xs) var(--espacamento-sm);
+  background-color: var(--cor-superficie-branca);
+  border-radius: calc(var(--raio-pequeno) - 0.25rem);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-primaria-verde-escuro);
+  overflow-wrap: anywhere;
+}
+
+.copiar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacamento-xs);
+  flex-shrink: 0;
+  height: 2.2rem;
+  padding: 0 var(--espacamento-md);
+  background-color: var(--cor-primaria-verde-escuro);
+  color: var(--cor-texto-branco);
+  border: none;
+  border-radius: var(--raio-pequeno);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-semi-negrito);
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+}
+
+.copiar:hover {
+  background-color: var(--cor-secundaria-verde);
+}
+
+.aviso {
+  font-family: var(--fonte-texto);
+  font-size: calc(var(--tamanho-texto-auxiliar) - 0.05rem);
+  color: var(--cor-perigo);
+}

@@ -415,3 +415,57 @@
   gap: var(--espacamento-xs);
   min-width: 0;
 }
+
+/* Entregador e avaliação da rota */
+.linhaEntregador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacamento-sm);
+  flex-wrap: wrap;
+}
+
+.nomeEntregador {
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.notaGeral {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacamento-xs);
+  font-family: var(--fonte-texto);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.notaGeral small,
+.rotuloAvaliacao {
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+}
+
+.avaliar,
+.avaliacaoFeita {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacamento-sm);
+  margin-top: var(--espacamento-sm);
+  padding: var(--espacamento-md);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-fundo-claro);
+}
+
+.avaliar textarea {
+  width: 100%;
+  min-height: 4rem;
+}
+
+.comentarioAvaliacao {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  font-style: italic;
+  color: var(--cor-primaria-verde-escuro);
+}

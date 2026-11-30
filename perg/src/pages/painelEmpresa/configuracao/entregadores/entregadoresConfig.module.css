@@ -1,0 +1,210 @@
+/* Complementa os estilos do Perfil (perfilConfig.module.css) e da aba Empresa, que esta página reaproveita */
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacamento-lg);
+  /* Oferta das rotas acompanha a altura de Veículos aceitos */
+  align-items: stretch;
+}
+
+/* Item com o conteúdo embaixo do título (opções de tempo) */
+.itemEmPe {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.opcoesTempo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-xs);
+}
+
+.opcao {
+  height: var(--altura-botao-medio);
+  padding: 0 var(--espacamento-md);
+  background-color: var(--cor-superficie-branca);
+  color: var(--cor-primaria-verde-escuro);
+  border: var(--largura-borda) solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--tamanho-texto) - 0.15rem);
+  font-weight: var(--peso-semi-negrito);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+}
+
+.opcao:hover {
+  border-color: var(--cor-verde-destaque);
+  background-color: var(--cor-fundo-claro);
+}
+
+.opcaoAtiva,
+.opcaoAtiva:hover {
+  background-color: var(--cor-fundo-verde-claro);
+  border-color: var(--cor-secundaria-verde);
+}
+
+.itemVeiculo {
+  justify-content: flex-start;
+}
+
+.iconeVeiculo {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-fundo-claro);
+  color: var(--cor-primaria-verde-escuro);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.textoVeiculo {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Os itens do Perfil só têm borda no primeiro; aqui a lista tem mais itens */
+.itemVeiculo:not(:last-child) {
+  border-bottom: 1px solid rgba(148, 147, 152, 0.3);
+}
+
+.rodape {
+  gap: var(--espacamento-md);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1000px) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Abas + botão "Adicionar favorito" na mesma linha */
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacamento-md);
+  flex-wrap: wrap;
+}
+
+.botaoAdicionar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacamento-sm);
+  height: var(--altura-botao-medio);
+  padding: 0 var(--espacamento-lg);
+  border: none;
+  border-radius: var(--raio-padrao);
+  background-color: var(--cor-primaria-verde-escuro);
+  color: var(--cor-texto-branco);
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--tamanho-texto) - 0.1rem);
+  font-weight: var(--peso-semi-negrito);
+  box-shadow: var(--sombra-card);
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+}
+
+.botaoAdicionar:hover:not(:disabled) {
+  background-color: var(--cor-secundaria-verde);
+}
+
+.botaoAdicionar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacamento-lg);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-sm);
+  padding: var(--espacamento-md) var(--espacamento-lg);
+  background-color: var(--cor-superficie-branca);
+  border-radius: var(--raio-padrao);
+  box-shadow: var(--sombra-card);
+  min-width: 0;
+}
+
+.kpi h3 {
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--tamanho-texto) - 0.1rem);
+  font-weight: var(--peso-semi-negrito);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.kpi p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espacamento-sm);
+  margin: 0;
+}
+
+.kpi data {
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-subtitulo);
+  font-weight: var(--peso-negrito);
+  line-height: 1;
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.kpi data.destaque {
+  color: var(--cor-secundaria-verde);
+}
+
+.kpi span {
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+}
+
+.gradePrincipal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+  gap: var(--espacamento-lg);
+  /* Entregas em andamento acompanha a altura de Entregadores favoritos */
+  align-items: stretch;
+}
+
+.secaoRegras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-lg);
+}
+
+.avisoOk,
+.avisoErro {
+  margin: 0;
+  font-family: var(--fonte-texto);
+}
+
+.avisoOk {
+  color: var(--cor-sucesso);
+}
+
+.avisoErro {
+  color: var(--cor-perigo);
+}
+
+@media (max-width: 1100px) {
+  .gradePrincipal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

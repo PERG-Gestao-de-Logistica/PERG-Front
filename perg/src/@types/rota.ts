@@ -54,6 +54,14 @@ export interface CriarRoteirizacao {
   objetivo: ObjetivoRoteirizacao;
 }
 
+// Pedido que não entrou em nenhuma rota, com o motivo
+export interface PedidoForaDaRota {
+  pedidoId: string;
+  numeroPedido: number;
+  clienteNome: string;
+  motivo: string;
+}
+
 export interface Roteirizacao {
   id: string;
   origemId: string;
@@ -65,7 +73,7 @@ export interface Roteirizacao {
     kmTotal: number;
     duracaoTotalS: number;
     distanciasEstimadas: boolean;
-    pedidosForaDaRota: { pedidoId: string; numeroPedido: number; motivo: string }[];
+    pedidosForaDaRota: PedidoForaDaRota[];
   } | null;
   rotas: Rota[];
 }
@@ -103,6 +111,7 @@ export interface EntregadorRede {
   // Só com esta loja
   entregasComLoja: number;
   taxaSucessoComLoja: number | null; // 0 a 1
+  ultimaEntregaComLoja: string | null;
   situacao: SituacaoEntregadorRede;
   distanciaOrigemKm: number | null;
 }

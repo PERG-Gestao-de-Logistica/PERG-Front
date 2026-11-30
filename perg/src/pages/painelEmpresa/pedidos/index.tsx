@@ -4,7 +4,9 @@ import { TbRoute, TbSearch } from "react-icons/tb";
 import AbasPedidos from "@/components/componentesEmpresa/abasPedidos/abasPedidos";
 import TabelaPedidos from "@/components/componentesEmpresa/tabelaPedidos/tabelaPedidos";
 import ModalDetalhePedido from "@/components/componentesEmpresa/modalDetalhePedido/modalDetalhePedido";
+import { empresaService } from "@/services/empresaService";
 import { entregadoresService } from "@/services/entregadoresService";
+import { veiculoAceito } from "@/utils/veiculos";
 import { EVENTO_PEDIDO_CRIADO, pedidosService } from "@/services/pedidosService";
 import { roteirizacoesService } from "@/services/roteirizacoesService";
 import type { TipoVeiculo } from "@/@types/painel";
@@ -13,6 +15,7 @@ import { hojeIso } from "@/utils/rota";
 import styles from "./pedidos.module.css";
 
 const TAMANHO_PAGINA = 20;
+const ABAS_VALIDAS: SituacaoPedido[] = ["todos", "novos", "prontos", "problemas", "emRota", "entregues", "ocorrencias", "cancelados"];
 
 const VAZIO: Partial<Record<SituacaoPedido, string>> = {
   todos: "Nenhum pedido ainda. Use o botão Novo Pedido para cadastrar o primeiro.",
@@ -86,6 +89,14 @@ export default function Pedidos() {
       .catch(() => {});
   }, [router.query.numero]);
 
+  // Link das notificações: ?pedido={id} abre o pedido; ?aba=entregues abre a aba (ex.: rota concluída para avaliar)
+  useEffect(() => {
+    const { pedido, aba: abaQuery } = router.query;
+    if (typeof pedido === "string" && pedido) setAbertoId(pedido);
+    if (typeof abaQuery === "string" && ABAS_VALIDAS.includes(abaQuery as SituacaoPedido)) mudarAba(abaQuery as SituacaoPedido);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.query.pedido, router.query.aba]);
+
   // Busca enquanto digita, com uma pequena espera
   useEffect(() => {
     const espera = setTimeout(() => {
@@ -149,10 +160,11 @@ export default function Pedidos() {
     setRoteirizando(true);
     setMensagem(null);
     try {
-      const rede = await entregadoresService.listarRede();
+      const [rede, config] = await Promise.all([entregadoresService.listarRede(), empresaService.obter().catch(() => null)]);
+      // Só os tipos de veículo que a loja aceita (Configurações > Entregadores)
       const contagemFrota: Partial<Record<TipoVeiculo, number>> = {};
       rede.forEach((e) => {
-        if (e.veiculoTipo) contagemFrota[e.veiculoTipo] = (contagemFrota[e.veiculoTipo] ?? 0) + 1;
+        if (e.veiculoTipo && veiculoAceito(e.veiculoTipo, config)) contagemFrota[e.veiculoTipo] = (contagemFrota[e.veiculoTipo] ?? 0) + 1;
       });
       let restante = 50;
       const frota = (Object.entries(contagemFrota) as [TipoVeiculo, number][])
@@ -163,7 +175,7 @@ export default function Pedidos() {
         })
         .filter((f) => f.quantidade > 0);
       if (frota.length === 0) {
-        setMensagem({ texto: "Nenhum entregador com veículo na rede para montar as rotas.", erro: true });
+        setMensagem({ texto: "Nenhum entregador na rede com os veículos aceitos pela loja (Configurações > Entregadores).", erro: true });
         return;
       }
 
@@ -242,6 +254,7 @@ export default function Pedidos() {
         onSelecionarTodosProntos={selecionarTodosProntos}
         onLimparSelecao={() => setSelecionados(new Set())}
         selecionandoTodos={selecionandoTodos}
+        modoEntregues={aba === "entregues"}
         textoVazio={buscaAplicada ? "Nenhum pedido encontrado para essa busca." : VAZIO[aba] ?? "Nenhum pedido."}
       />
 

@@ -1,4 +1,5 @@
-import { FaHeart, FaRegHeart, FaStar } from "react-icons/fa";
+import { FaBicycle, FaCarSide, FaHeart, FaMotorcycle, FaRegHeart, FaShuttleVan, FaStar, FaTruck } from "react-icons/fa";
+import type { IconType } from "react-icons";
 import Status, { type TipoStatus } from "@/components/status/status";
 import styles from "./itemEntregador.module.css";
 
@@ -52,6 +53,14 @@ export function linhaVeiculo(entregador: Entregador, comDistancia = true) {
         .join(" · ");
 }
 
+const ICONE_VEICULO: Record<TipoVeiculoEntregador, IconType> = {
+    moto: FaMotorcycle,
+    carro: FaCarSide,
+    bicicleta: FaBicycle,
+    van: FaShuttleVan,
+    caminhao: FaTruck,
+};
+
 export const textoNota = (nota: number | null) => (nota === null ? "—" : nota.toFixed(1).replace(".", ","));
 
 export default function ItemEntregador({
@@ -81,12 +90,21 @@ export default function ItemEntregador({
                 aria-pressed={selecionado}
             >
                 <section className={styles.colunaEntregador}>
-                    <span
-                        className={`${styles.avatar} ${entregador.preferencial ? styles.avatarDestaque : ""
-                            }`}
-                        aria-hidden="true"
-                    >
-                        {entregador.iniciais}
+                    <span className={styles.avatarArea} aria-hidden="true">
+                        <span
+                            className={`${styles.avatar} ${entregador.preferencial ? styles.avatarDestaque : ""
+                                }`}
+                        >
+                            {entregador.iniciais}
+                        </span>
+                        {entregador.veiculo && (() => {
+                            const IconeVeiculo = ICONE_VEICULO[entregador.veiculo];
+                            return (
+                                <span className={styles.seloVeiculo}>
+                                    <IconeVeiculo />
+                                </span>
+                            );
+                        })()}
                     </span>
 
                     <div className={styles.dadosPrincipais}>

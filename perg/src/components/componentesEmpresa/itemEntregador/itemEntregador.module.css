@@ -33,10 +33,32 @@
   min-width: 0;
 }
 
+/* Avatar redondo com o ícone do veículo no canto, como no layout */
+.avatarArea {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.seloVeiculo {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--cor-superficie-branca);
+  background-color: var(--cor-primaria-verde-escuro);
+  color: var(--cor-texto-branco);
+  font-size: 0.55rem;
+}
+
 .avatar {
   width: 36px;
   height: 36px;
-  border-radius: var(--raio-pequeno);
+  border-radius: 50%;
   background-color: var(--cor-fundo-input);
   color: var(--cor-primaria-verde-escuro);
   font-family: var(--fonte-titulo);

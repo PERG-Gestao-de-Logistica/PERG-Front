@@ -7,16 +7,21 @@ import CardParametros, {
   type VeiculoDisponivel,
 } from "@/components/componentesEmpresa/cardParametros/cardParametros";
 import CardRotasGeradas from "@/components/componentesEmpresa/cardRotasGeradas/cardRotasGeradas";
+import PedidosForaRota from "@/components/componentesEmpresa/pedidosForaRota/pedidosForaRota";
 import { obterCorRota } from "@/constants/coresRotas";
+import { empresaService } from "@/services/empresaService";
 import { entregadoresService } from "@/services/entregadoresService";
 import { origensService } from "@/services/origensService";
 import { pedidosService } from "@/services/pedidosService";
 import { rotasService } from "@/services/rotasService";
 import { roteirizacoesService } from "@/services/roteirizacoesService";
 import type { TipoVeiculo } from "@/@types/painel";
-import type { ObjetivoRoteirizacao, Rota } from "@/@types/rota";
+import type { ObjetivoRoteirizacao, PedidoForaDaRota, Rota } from "@/@types/rota";
+import type { ContagemPedidos } from "@/@types/pedido";
 import type { Origem } from "@/@types/origem";
 import { hojeIso, paraRotaGerada } from "@/utils/rota";
+import { veiculoAceito } from "@/utils/veiculos";
+import type { ConfiguracaoEmpresa } from "@/@types/empresa";
 import styles from "./roteirizacao.module.css";
 
 const MapaRoteirizacao = dynamic(
@@ -53,8 +58,10 @@ export default function Roteirizacao() {
   const [rotaSelecionadaId, setRotaSelecionadaId] = useState<string | null>(null);
 
   const [origem, setOrigem] = useState<Origem | null>(null);
-  const [totalPedidos, setTotalPedidos] = useState(0);
+  const [contagem, setContagem] = useState<ContagemPedidos | null>(null);
+  const [foraDaRota, setForaDaRota] = useState<PedidoForaDaRota[]>([]);
   const [frota, setFrota] = useState<Record<string, number>>({});
+  const [empresa, setEmpresa] = useState<ConfiguracaoEmpresa | null>(null);
   const [rotas, setRotas] = useState<Rota[] | null>(null);
   const [otimizando, setOtimizando] = useState(false);
   const [ofertando, setOfertando] = useState(false);
@@ -73,7 +80,7 @@ export default function Roteirizacao() {
   );
 
   const carregarPedidos = useCallback(
-    () => pedidosService.contar("Novo").then(setTotalPedidos).catch(() => setTotalPedidos(0)),
+    () => pedidosService.contagem().then(setContagem).catch(() => setContagem(null)),
     []
   );
 
@@ -83,13 +90,14 @@ export default function Roteirizacao() {
       .then((lista) => setOrigem(lista.find((o) => o.padrao) ?? lista[0] ?? null))
       .catch(() => setOrigem(null));
 
-    // Veículos disponíveis = entregadores da rede, agrupados pelo tipo do veículo
-    entregadoresService
-      .listarRede()
-      .then((rede) => {
+    // Veículos disponíveis = entregadores da rede, agrupados pelo tipo do veículo,
+    // só dos tipos que a loja aceita (Configurações > Entregadores)
+    Promise.all([entregadoresService.listarRede(), empresaService.obter().catch(() => null)])
+      .then(([rede, config]) => {
+        setEmpresa(config);
         const contagem: Record<string, number> = {};
         rede.forEach((e) => {
-          if (e.veiculoTipo) contagem[e.veiculoTipo] = (contagem[e.veiculoTipo] ?? 0) + 1;
+          if (e.veiculoTipo && veiculoAceito(e.veiculoTipo, config)) contagem[e.veiculoTipo] = (contagem[e.veiculoTipo] ?? 0) + 1;
         });
         setFrota(contagem);
       })
@@ -100,7 +108,9 @@ export default function Roteirizacao() {
   }, [carregarPedidos, carregarRotas]);
 
   // Sempre mostra moto, carro, van e caminhão (mesmo com 0, como no layout); bike só se tiver
-  const veiculosDisponiveis: VeiculoDisponivel[] = VEICULOS.filter((v) => v.api !== "Bike" || (frota[v.api] ?? 0) > 0).map((v) => {
+  const veiculosDisponiveis: VeiculoDisponivel[] = VEICULOS.filter(
+    (v) => veiculoAceito(v.api, empresa) && (v.api !== "Bike" || (frota[v.api] ?? 0) > 0)
+  ).map((v) => {
     const quantidade = frota[v.api] ?? 0;
     return { tipo: v.tela, quantidade, label: quantidade === 1 ? v.um : v.varios };
   });
@@ -125,9 +135,16 @@ export default function Roteirizacao() {
     setRotaSelecionadaId((prev) => (prev === id ? null : id));
   }
 
+  const pedidosProntos = contagem?.prontos ?? 0;
+
   async function handleOtimizar() {
-    if (totalPedidos === 0) {
-      setMensagem({ texto: "Não há pedidos novos para roteirizar.", erro: true });
+    if (pedidosProntos === 0) {
+      setMensagem({
+        texto: (contagem?.novos ?? 0) > 0
+          ? "Nenhum pedido pronto. Resolva os pedidos com problema antes de roteirizar."
+          : "Não há pedidos novos para roteirizar.",
+        erro: true,
+      });
       return;
     }
     // A API aceita até 50 veículos por roteirização
@@ -144,6 +161,7 @@ export default function Roteirizacao() {
 
     setRotaSelecionadaId(null);
     setMensagem(null);
+    setForaDaRota([]);
     setOtimizando(true);
     try {
       const { roteirizacao } = await roteirizacoesService.criar({
@@ -155,11 +173,9 @@ export default function Roteirizacao() {
       if (roteirizacao.status === "Falhou") {
         setMensagem({ texto: roteirizacao.erro ?? "Não foi possível gerar as rotas.", erro: true });
       } else {
-        const fora = roteirizacao.resultado?.pedidosForaDaRota.length ?? 0;
+        setForaDaRota(roteirizacao.resultado?.pedidosForaDaRota ?? []);
         setMensagem({
-          texto:
-            `${roteirizacao.rotas.length} rota(s) gerada(s) com ${roteirizacao.resultado?.pedidosRoteirizados ?? 0} pedido(s).` +
-            (fora > 0 ? ` ${fora} pedido(s) ficaram de fora.` : ""),
+          texto: `${roteirizacao.rotas.length} rota(s) gerada(s) com ${roteirizacao.resultado?.pedidosRoteirizados ?? 0} pedido(s).`,
         });
       }
       await Promise.all([carregarRotas(), carregarPedidos()]);
@@ -207,7 +223,9 @@ export default function Roteirizacao() {
     <main className={styles.conteudo}>
       <section className={styles.parametrosRotas}>
         <CardParametros
-          totalPedidos={totalPedidos}
+          pedidosProntos={pedidosProntos}
+          pedidosNovos={contagem?.novos ?? 0}
+          pedidosComProblema={contagem?.problemas ?? 0}
           centroDistribuicao={origem?.nome ?? "Sem origem cadastrada"}
           prioridade={prioridade}
           onChangePrioridade={setPrioridade}
@@ -224,6 +242,7 @@ export default function Roteirizacao() {
           idsCancelaveis={naoOfertadas.map((r) => r.id)}
           onCancelarRota={handleCancelar}
           mensagem={mensagem}
+          aviso={<PedidosForaRota pedidos={foraDaRota} onFechar={() => setForaDaRota([])} />}
           acao={
             naoOfertadas.length > 0 && (
               <button type="button" className={styles.botaoOfertar} onClick={handleOfertar} disabled={ofertando}>
