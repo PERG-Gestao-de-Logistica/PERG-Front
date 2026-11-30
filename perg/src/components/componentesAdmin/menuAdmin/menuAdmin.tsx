@@ -6,6 +6,7 @@ import { MdLogout } from "react-icons/md";
 import { RxHamburgerMenu } from "react-icons/rx";
 import styles from "./menuAdmin.module.css";
 import { useEffect, useState } from "react";
+import { HiOutlineIdentification } from "react-icons/hi2";
 
 //* // Array de configuração dos links do menu.
 const itensMenu = [
@@ -40,6 +41,12 @@ const itensMenu = [
     nome: "Alertas",
     rota: "/painelAdmin/alertas",
     icone: TbAlertTriangle,
+  },
+
+    {
+    nome: "Entregadores",
+    rota: "/painelAdmin/entregadores",
+    icone: HiOutlineIdentification,
   },
 ];
 
