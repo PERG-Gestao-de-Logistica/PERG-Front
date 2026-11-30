@@ -64,38 +64,40 @@ export default function AlertasIncidentes() {
 
       <div className={styles.painelAlertas}>
         <section className={styles.listaAlertas} aria-label="Lista de alertas">
-          {alertas.map((alerta) => {
-            const classeSeveridade = classePorSeveridade[alerta.severidade];
-            const selecionado = alertaSelecionado?.id === alerta.id;
+          <div className={styles.listaAlertasConteudo}>
+            {alertas.map((alerta) => {
+              const classeSeveridade = classePorSeveridade[alerta.severidade];
+              const selecionado = alertaSelecionado?.id === alerta.id;
 
-            return (
-              <button
-                className={`${styles.alertaItem} ${
-                  selecionado ? styles.alertaSelecionado : ""
-                }`}
-                key={alerta.id}
-                onClick={() => setAlertaSelecionado(alerta)}
-                type="button"
-              >
-                <strong className={`${styles.severidade} ${classeSeveridade}`}>
-                  {alerta.severidade}
-                </strong>
-
-                <span className={styles.informacoesAlerta}>
-                  <strong className={styles.tituloAlerta}>
-                    {alerta.titulo}
+              return (
+                <button
+                  className={`${styles.alertaItem} ${
+                    selecionado ? styles.alertaSelecionado : ""
+                  }`}
+                  key={alerta.id}
+                  onClick={() => setAlertaSelecionado(alerta)}
+                  type="button"
+                >
+                  <strong className={`${styles.severidade} ${classeSeveridade}`}>
+                    {alerta.severidade}
                   </strong>
-                  <span className={styles.origemAlerta}>{alerta.origem}</span>
-                </span>
 
-                <span className={styles.horarioAlerta}>{alerta.horario}</span>
+                  <span className={styles.informacoesAlerta}>
+                    <strong className={styles.tituloAlerta}>
+                      {alerta.titulo}
+                    </strong>
+                    <span className={styles.origemAlerta}>{alerta.origem}</span>
+                  </span>
 
-                <span className={`${styles.statusAlerta} ${classeSeveridade}`}>
-                  {alerta.status}
-                </span>
-              </button>
-            );
-          })}
+                  <span className={styles.horarioAlerta}>{alerta.horario}</span>
+
+                  <span className={`${styles.statusAlerta} ${classeSeveridade}`}>
+                    {alerta.status}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         <section className={styles.detalheAlerta} aria-label="Detalhes do alerta">

@@ -47,11 +47,18 @@
 .gradeSuperior,
 .gradeInferior {
   display: grid;
-  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
   grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr);
   gap: var(--espacamento-md);
+}
+
+.gradeSuperior{
+   flex: 1.4 1 0;
+}
+
+.gradeInferior{
+   flex: 0.8 1 0;
 }
 
 /* ========================================== */
@@ -74,6 +81,12 @@
   border-radius: var(--raio-padrao);
   background-color: var(--cor-primaria-profunda);
   box-shadow: var(--sombra-interna-destaque);
+}
+
+.cardResumo {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 
@@ -150,6 +163,11 @@
   overflow-wrap: break-word;
 }
 
+.imagemResumo {
+  width: 120px;
+  height: auto;
+  object-fit: contain;
+}
 
 .linhaServico {
   display: grid;
@@ -412,14 +430,20 @@
 /* ========================================== */
 /* CARD EMPRESA */
 /* ========================================== */
-  .resumoArea{
-    display: flex;
-    flex-direction: row;
-  }
+.resumoArea {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacamento-sm);
+  text-align: center;
+}
 
-  .resumoTexto{
-    margin-top: 20px;
-  }
+.resumoTexto {
+  margin-top: 0;
+  text-align: center;
+}
 
 
 /* Notebook and smaller layouts use natural page height and vertical scrolling. */
