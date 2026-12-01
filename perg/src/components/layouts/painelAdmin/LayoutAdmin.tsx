@@ -17,6 +17,7 @@ export default function LayoutEmpresa({
     "/painelAdmin/trafegoAPI",
     "/painelAdmin/processamento",
     "/painelAdmin/alertas",
+    "/painelAdmin/entregadores",
   ].includes(pathname);
 
   return (

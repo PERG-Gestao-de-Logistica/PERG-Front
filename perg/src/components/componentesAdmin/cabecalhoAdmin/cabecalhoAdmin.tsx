@@ -29,6 +29,10 @@ const CONFIG_PAGINAS: Record<string, { titulo: string; subtitulo: string }> = {
     titulo: "Alertas",
     subtitulo: "Incidentes ativos, histórico de ocorrências e logs críticos",
   },
+  "/painelAdmin/entregadores": {
+    titulo: "Entregadores",
+    subtitulo: "Cadastros e documentos aguardando análise",
+  },
 };
 
 export default function CabecalhopainelAdmin() {
