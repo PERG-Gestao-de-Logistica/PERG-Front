@@ -72,6 +72,29 @@
   background-color: var(--cor-verde-hover);
 }
 
+.botaoImportar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacamento-xs);
+  height: var(--altura-botao-medio);
+  padding: 0 var(--espacamento-md);
+  background-color: var(--cor-superficie-branca);
+  color: var(--cor-primaria-verde-escuro);
+  border: none;
+  border-radius: var(--raio-padrao);
+  box-shadow: var(--sombra-card);
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--tamanho-texto) - 0.1rem);
+  font-weight: var(--peso-regular);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+}
+
+.botaoImportar:hover {
+  background-color: var(--cor-fundo-verde-claro);
+}
+
 .botaoRoteirizar:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -113,6 +136,11 @@
 
   .botaoRoteirizar {
     width: 100%;
+    justify-content: center;
+  }
+
+  .botaoImportar {
+    flex: 1;
     justify-content: center;
   }
 }

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { TbRoute, TbSearch } from "react-icons/tb";
+import { TbFileSpreadsheet, TbRoute, TbSearch } from "react-icons/tb";
 import AbasPedidos from "@/components/componentesEmpresa/abasPedidos/abasPedidos";
 import TabelaPedidos from "@/components/componentesEmpresa/tabelaPedidos/tabelaPedidos";
 import ModalDetalhePedido from "@/components/componentesEmpresa/modalDetalhePedido/modalDetalhePedido";
+import ModalImportarPlanilha from "@/components/componentesEmpresa/modalImportarPlanilha/modalImportarPlanilha";
 import { empresaService } from "@/services/empresaService";
 import { entregadoresService } from "@/services/entregadoresService";
 import { veiculoAceito } from "@/utils/veiculos";
@@ -43,6 +44,7 @@ export default function Pedidos() {
   const [roteirizando, setRoteirizando] = useState(false);
   const [selecionandoTodos, setSelecionandoTodos] = useState(false);
   const [mensagem, setMensagem] = useState<{ texto: string; erro?: boolean } | null>(null);
+  const [importando, setImportando] = useState(false);
 
   // Busca a página atual da aba/busca (troca de aba ou busca volta para a página 1)
   const carregar = useCallback(() => {
@@ -213,6 +215,10 @@ export default function Pedidos() {
               aria-label="Buscar pedido por número ou cliente"
             />
           </label>
+          <button type="button" className={styles.botaoImportar} onClick={() => setImportando(true)}>
+            <TbFileSpreadsheet aria-hidden="true" />
+            Importar planilha
+          </button>
           <button
             type="button"
             className={styles.botaoRoteirizar}
@@ -265,6 +271,13 @@ export default function Pedidos() {
           carregar();
           setSelecionados(new Set());
         }}
+      />
+
+      <ModalImportarPlanilha
+        aberto={importando}
+        onFechar={() => setImportando(false)}
+        // Avisa esta tela e a visão geral (mesmo evento do Novo Pedido)
+        onConcluida={() => window.dispatchEvent(new Event(EVENTO_PEDIDO_CRIADO))}
       />
     </main>
   );
