@@ -7,6 +7,7 @@ import { RxHamburgerMenu } from "react-icons/rx";
 import styles from "./menuAdmin.module.css";
 import { useEffect, useState } from "react";
 import { HiOutlineIdentification } from "react-icons/hi2";
+import { useAuth } from "@/hooks/useAuth";
 
 //* // Array de configuração dos links do menu.
 const itensMenu = [
@@ -52,6 +53,7 @@ const itensMenu = [
 
 export default function MenuAdmin() {
   const router = useRouter();
+  const { sair } = useAuth();
 
   const [menuAberto, setMenuAberto] = useState(false);
 
@@ -155,6 +157,7 @@ export default function MenuAdmin() {
           type="button"
           className={styles.botaoLogout}
           aria-label="Sair da conta"
+          onClick={sair}
         >
           <MdLogout size={28} />
         </button>

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TbAlertCircle, TbCircleCheckFilled, TbClock, TbFileText, TbSearch } from "react-icons/tb";
 import ModalArquivoAdmin from "@/components/componentesAdmin/modalArquivoAdmin/modalArquivoAdmin";
 import ModalMotivoAdmin from "@/components/componentesAdmin/modalMotivoAdmin/modalMotivoAdmin";
-import { entregadoresExemplo } from "@/mocks/entregadores";
+import { api, ErroApi, token } from "@/services/api";
 import {
   MOTIVOS_CADASTRO,
   MOTIVOS_DOCUMENTO,
@@ -11,15 +11,75 @@ import {
   NOME_STATUS,
 } from "@/types/entregador";
 import { artigoDocumento, nomeDocumento } from "@/types/entregador";
-import type { AbaFila, DocumentoEntregador, EntregadorAdmin, TipoDocumento } from "@/types/entregador";
+import type {
+  AbaFila,
+  DocumentoEntregador,
+  EntregadorAdmin,
+  StatusDocumento,
+  StatusEntregador,
+  TipoDocumento,
+  TipoVeiculo,
+} from "@/types/entregador";
 import styles from "./entregadores.module.css";
 
-// Nome do admin logado (o menu ainda usa dados de exemplo)
-const ADMIN_LOGADO = "Lucas";
 const ABAS: AbaFila[] = ["EmAnalise", "Ativo", "Suspenso"];
+const URL_API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+
+type TipoDocumentoTela = TipoDocumento | "DocumentoIdentidade";
+type DocumentoTela = Omit<DocumentoEntregador, "tipo"> & {
+  tipo: TipoDocumentoTela;
+  urlArquivo: string | null;
+};
+type EntregadorTela = Omit<EntregadorAdmin, "tipoVeiculo" | "documentos"> & {
+  tipoVeiculo: TipoVeiculo | "Caminhao";
+  documentos: DocumentoTela[];
+  detalhesCarregados: boolean;
+  documentosPendentes: number | null;
+  documentosEnviados: number | null;
+  documentosRejeitados: number | null;
+  totalPendencias: number | null;
+};
+
+type DocumentoApi = {
+  id: string;
+  tipo: "Cnh" | "Crlv" | "Selfie" | "DocumentoIdentidade";
+  status: StatusDocumento;
+  numero?: string | null;
+  categoria?: string | null;
+  validade: string | null;
+  motivoRejeicao: string | null;
+  analisadoEm: string | null;
+  urlArquivo?: string | null;
+  criadoEm: string;
+};
+
+type EntregadorResumoApi = {
+  id: string;
+  nome: string | null;
+  cpf: string | null;
+  telefone: string | null;
+  status: StatusEntregador | "Inativo";
+  tipoVeiculo: TipoVeiculo | "Caminhao";
+  placa?: string | null;
+  cidade?: string | null;
+  uf?: string | null;
+  documentosPendentes?: number;
+  documentosEnviados?: number;
+  documentosRejeitados?: number;
+  totalPendencias?: number;
+  criadoEm: string;
+};
+
+type EntregadorDetalheApi = EntregadorResumoApi & {
+  email?: string | null;
+  telefoneConfirmado?: boolean;
+  endereco?: string | null;
+  modeloVeiculo?: string | null;
+  documentos?: DocumentoApi[];
+};
 
 type Modal =
-  | { tipo: "documento"; documento: DocumentoEntregador }
+  | { tipo: "documento"; documento: DocumentoTela }
   | { tipo: "reprovar" }
   | { tipo: "suspender" }
   | null;
@@ -51,15 +111,130 @@ function tempoRelativo(iso: string) {
 
 const somenteDigitos = (valor: string) => valor.replace(/\D/g, "");
 
+function correspondeBusca(entregador: EntregadorTela, valor: string) {
+  const termo = valor.trim().toLowerCase();
+  if (!termo) return true;
+
+  const digitos = somenteDigitos(termo);
+  return (
+    entregador.nome.toLowerCase().includes(termo) ||
+    (digitos.length > 0 && somenteDigitos(entregador.cpf).includes(digitos)) ||
+    (entregador.placa ?? "").toLowerCase().includes(termo)
+  );
+}
+
+function statusDaFila(status: StatusEntregador | "Inativo"): AbaFila | null {
+  return status === "EmAnalise" || status === "Ativo" || status === "Suspenso" ? status : null;
+}
+
+function mapearResumo(entregador: EntregadorResumoApi): EntregadorTela | null {
+  const status = statusDaFila(entregador.status);
+  if (!status) return null;
+
+  return {
+    id: entregador.id,
+    nome: entregador.nome ?? "Nome não informado",
+    cpf: entregador.cpf ?? "",
+    email: "",
+    telefone: entregador.telefone ?? "",
+    telefoneConfirmado: false,
+    cidade: entregador.cidade ?? "",
+    uf: entregador.uf ?? "",
+    status,
+    tipoVeiculo: entregador.tipoVeiculo,
+    modeloVeiculo: null,
+    placa: entregador.placa ?? null,
+    anoVeiculo: null,
+    criadoEm: entregador.criadoEm,
+    documentos: [],
+    detalhesCarregados: false,
+    documentosPendentes: entregador.documentosPendentes ?? null,
+    documentosEnviados: entregador.documentosEnviados ?? null,
+    documentosRejeitados: entregador.documentosRejeitados ?? null,
+    totalPendencias: entregador.totalPendencias ?? null,
+  };
+}
+
+function mapearDocumento(documento: DocumentoApi): DocumentoTela {
+  const tipo: TipoDocumentoTela =
+    documento.tipo === "Cnh"
+      ? "CNH"
+      : documento.tipo === "Crlv"
+        ? "CRLV"
+        : documento.tipo;
+  const validade = documento.validade ?? null;
+  const detalhe =
+    tipo === "CNH"
+      ? [documento.categoria ? `Cat. ${documento.categoria}` : null, validade ? `vence ${data(validade)}` : null]
+          .filter(Boolean)
+          .join(" · ") || null
+      : tipo === "CRLV"
+        ? validade
+          ? `Vence ${data(validade)}`
+          : documento.numero
+            ? `Número ${documento.numero}`
+            : null
+        : tipo === "DocumentoIdentidade" && documento.numero
+          ? `Número ${documento.numero}`
+          : null;
+
+  return {
+    id: documento.id,
+    tipo,
+    status: documento.status,
+    detalhe,
+    validade,
+    motivoRejeicao: documento.motivoRejeicao ?? null,
+    analisadoPor: null,
+    analisadoEm: documento.analisadoEm ?? null,
+    criadoEm: documento.criadoEm,
+    urlArquivo: documento.urlArquivo ?? null,
+  };
+}
+
+function mapearDetalhe(entregador: EntregadorDetalheApi): EntregadorTela {
+  const resumo = mapearResumo(entregador);
+  if (!resumo) throw new Error("Este entregador não está em uma fila disponível.");
+
+  const localidade = entregador.endereco?.match(/([^,\/]+)\/([A-Z]{2})$/);
+  return {
+    ...resumo,
+    email: entregador.email ?? "",
+    telefoneConfirmado: entregador.telefoneConfirmado ?? false,
+    cidade: entregador.cidade ?? localidade?.[1]?.trim() ?? resumo.cidade,
+    uf: entregador.uf ?? localidade?.[2] ?? resumo.uf,
+    modeloVeiculo: entregador.modeloVeiculo ?? null,
+    documentos: (entregador.documentos ?? []).map(mapearDocumento),
+    detalhesCarregados: true,
+  };
+}
+
+function nomeTipoDocumento(tipo: TipoDocumentoTela) {
+  return tipo === "DocumentoIdentidade" ? "Documento de identidade" : nomeDocumento(tipo);
+}
+
+function artigoTipoDocumento(tipo: TipoDocumentoTela) {
+  return tipo === "DocumentoIdentidade" ? "o" : artigoDocumento(tipo);
+}
+
+function nomeTipoVeiculo(tipo: EntregadorTela["tipoVeiculo"]) {
+  return tipo === "Caminhao" ? "Caminhão" : tipo;
+}
+
+function mensagemFalha(erro: unknown, padrao: string) {
+  if (erro instanceof ErroApi) return `Erro ${erro.status}: ${erro.message}`;
+  return erro instanceof Error ? erro.message : padrao;
+}
+
 // ----- Regras da análise -----
 // Bike não tem placa: dispensa o CRLV
-const documentosExigidos = (e: EntregadorAdmin): TipoDocumento[] =>
+const documentosExigidos = (e: EntregadorTela): TipoDocumento[] =>
   e.tipoVeiculo === "Bike" ? ["Selfie", "CNH"] : ["Selfie", "CNH", "CRLV"];
 
-const cnhVencida = (d: DocumentoEntregador | undefined) =>
+const cnhVencida = (d: Pick<DocumentoEntregador, "validade"> | undefined) =>
   !!d?.validade && new Date(`${d.validade}T23:59:59`) < new Date();
 
-function pendencias(e: EntregadorAdmin): Pendencia[] {
+function pendencias(e: EntregadorTela): Pendencia[] {
   const lista: Pendencia[] = [];
   for (const tipo of documentosExigidos(e)) {
     const d = e.documentos.find((x) => x.tipo === tipo);
@@ -75,7 +250,7 @@ function pendencias(e: EntregadorAdmin): Pendencia[] {
   return lista;
 }
 
-function checklist(e: EntregadorAdmin): ItemChecklist[] {
+function checklist(e: EntregadorTela): ItemChecklist[] {
   const situacaoDoc = (tipo: TipoDocumento): ItemChecklist["situacao"] => {
     const d = e.documentos.find((x) => x.tipo === tipo);
     if (!d || d.status === "Rejeitado" || (tipo === "CNH" && cnhVencida(d))) return "problema";
@@ -108,9 +283,23 @@ function checklist(e: EntregadorAdmin): ItemChecklist[] {
 }
 
 // Etiqueta da linha na fila
-function etiquetaFila(e: EntregadorAdmin): { texto: string; classe: string } {
+function etiquetaFila(e: EntregadorTela): { texto: string; classe: string } {
   if (e.status === "Ativo") return { texto: "Ativo", classe: styles.etiquetaOk };
   if (e.status === "Suspenso") return { texto: "Suspenso", classe: styles.etiquetaPerigo };
+  if (!e.detalhesCarregados) {
+    if (e.documentosRejeitados && e.documentosRejeitados > 0) {
+      return { texto: "Documento rejeitado", classe: styles.etiquetaPerigo };
+    }
+    if (e.documentosEnviados === 0) return { texto: "Sem documentos", classe: styles.etiquetaNeutra };
+    if (e.totalPendencias !== null) {
+      if (e.totalPendencias === 0) return { texto: "Pronto para aprovar", classe: styles.etiquetaOk };
+      return {
+        texto: e.totalPendencias === 1 ? "1 pendência" : `${e.totalPendencias} pendências`,
+        classe: styles.etiquetaAviso,
+      };
+    }
+    return { texto: "Verificando cadastro", classe: styles.etiquetaNeutra };
+  }
   if (e.documentos.length === 0) return { texto: "Sem documentos", classe: styles.etiquetaNeutra };
   if (e.documentos.some((d) => d.status === "Rejeitado")) return { texto: "Documento rejeitado", classe: styles.etiquetaPerigo };
   const total = pendencias(e).length;
@@ -125,37 +314,37 @@ const ETIQUETA_DOCUMENTO: Record<DocumentoEntregador["status"], { texto: string;
 };
 
 export default function EntregadoresAdmin() {
-  const [entregadores, setEntregadores] = useState<EntregadorAdmin[]>(entregadoresExemplo);
+  const [entregadores, setEntregadores] = useState<EntregadorTela[]>([]);
+  const [contagens, setContagens] = useState<Record<AbaFila, number>>({ EmAnalise: 0, Ativo: 0, Suspenso: 0 });
+  const [detalhes, setDetalhes] = useState<Record<string, EntregadorTela>>({});
   const [aba, setAba] = useState<AbaFila>("EmAnalise");
   const [busca, setBusca] = useState("");
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
   const [modal, setModal] = useState<Modal>(null);
-  const [arquivo, setArquivo] = useState<DocumentoEntregador | null>(null);
+  const [arquivo, setArquivo] = useState<DocumentoTela | null>(null);
+  const [urlArquivo, setUrlArquivo] = useState<string | null>(null);
+  const [carregandoArquivoId, setCarregandoArquivoId] = useState<string | null>(null);
+  const [carregandoFila, setCarregandoFila] = useState(true);
+  const [enviandoAcao, setEnviandoAcao] = useState(false);
+  const [erroApi, setErroApi] = useState<string | null>(null);
+  const [erroDetalhe, setErroDetalhe] = useState<{ id: string; mensagem: string } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [versao, setVersao] = useState(0);
+  const requisicaoLista = useRef(0);
+  const requisicaoArquivo = useRef(0);
 
   // Fila da aba: em análise do mais antigo para o mais novo; as outras por nome
   const fila = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
-    const digitos = somenteDigitos(termo);
     return entregadores
       .filter((e) => e.status === aba)
-      .filter(
-        (e) =>
-          !termo ||
-          e.nome.toLowerCase().includes(termo) ||
-          (digitos.length > 0 && somenteDigitos(e.cpf).includes(digitos)) ||
-          (e.placa ?? "").toLowerCase().includes(termo)
-      )
+      .filter((e) => correspondeBusca(e, busca))
       .sort((a, b) => (aba === "EmAnalise" ? a.criadoEm.localeCompare(b.criadoEm) : a.nome.localeCompare(b.nome)));
   }, [entregadores, aba, busca]);
 
-  const contagem = (status: AbaFila) => entregadores.filter((e) => e.status === status).length;
-  const selecionado = fila.find((e) => e.id === selecionadoId) ?? null;
-
-  // Sempre deixa alguém aberto quando a fila tem gente
-  useEffect(() => {
-    if (!fila.some((e) => e.id === selecionadoId)) setSelecionadoId(fila[0]?.id ?? null);
-  }, [fila, selecionadoId]);
+  const contagem = (status: AbaFila) => contagens[status];
+  const idSelecionado = fila.some((e) => e.id === selecionadoId) ? selecionadoId : fila[0]?.id ?? null;
+  const selecionadoResumo = fila.find((e) => e.id === idSelecionado) ?? null;
+  const selecionado = selecionadoResumo ? detalhes[selecionadoResumo.id] ?? null : null;
 
   useEffect(() => {
     if (!aviso) return;
@@ -163,58 +352,225 @@ export default function EntregadoresAdmin() {
     return () => clearTimeout(timer);
   }, [aviso]);
 
-  function atualizar(id: string, mudar: (e: EntregadorAdmin) => EntregadorAdmin) {
-    setEntregadores((lista) => lista.map((e) => (e.id === id ? mudar(e) : e)));
-  }
+  useEffect(() => {
+    const requestId = ++requisicaoLista.current;
+    let cancelado = false;
+    const timer = setTimeout(async () => {
+      setCarregandoFila(true);
+      setErroApi(null);
+      try {
+        const respostas = await Promise.all(
+          ABAS.map((status) => {
+            const params = new URLSearchParams({ status });
+            if (busca.trim()) params.set("busca", busca.trim());
+            return api.get<EntregadorResumoApi[]>(`/api/backoffice/entregadores?${params.toString()}`);
+          })
+        );
+        if (cancelado || requestId !== requisicaoLista.current) return;
 
-  function mudarDocumento(e: EntregadorAdmin, documentoId: string, mudanca: Partial<DocumentoEntregador>) {
-    const atualizado: EntregadorAdmin = {
-      ...e,
-      documentos: e.documentos.map((d) =>
-        d.id === documentoId
-          ? { ...d, ...mudanca, analisadoPor: ADMIN_LOGADO, analisadoEm: new Date().toISOString() }
-          : d
-      ),
+        const novosEntregadores = respostas.flatMap((lista) =>
+          lista.map(mapearResumo).filter((entregador): entregador is EntregadorTela => entregador !== null)
+        );
+        const entregadoresVisiveis = novosEntregadores.filter((entregador) => correspondeBusca(entregador, busca));
+        const novasContagens = {
+          EmAnalise: entregadoresVisiveis.filter((e) => e.status === "EmAnalise").length,
+          Ativo: entregadoresVisiveis.filter((e) => e.status === "Ativo").length,
+          Suspenso: entregadoresVisiveis.filter((e) => e.status === "Suspenso").length,
+        };
+
+        setContagens(novasContagens);
+        setEntregadores(novosEntregadores);
+      } catch (erro) {
+        if (cancelado || requestId !== requisicaoLista.current) return;
+        setErroApi(mensagemFalha(erro, "Não foi possível carregar os entregadores."));
+      } finally {
+        if (!cancelado && requestId === requisicaoLista.current) setCarregandoFila(false);
+      }
+    }, 250);
+
+    return () => {
+      cancelado = true;
+      clearTimeout(timer);
     };
-    atualizar(e.id, () => atualizado);
-    return atualizado;
-  }
+  }, [busca, versao]);
 
-  function aprovarDocumento(e: EntregadorAdmin, d: DocumentoEntregador) {
-    const atualizado = mudarDocumento(e, d.id, { status: "Aprovado", motivoRejeicao: null });
-    const texto = `${d.tipo} aprovad${artigoDocumento(d.tipo)}.`;
-    setAviso(pendencias(atualizado).length === 0 ? `${texto} O cadastro já pode ser aprovado.` : texto);
-  }
+  const selecionadoIdAtual = selecionadoResumo?.id;
+  useEffect(() => {
+    if (!selecionadoIdAtual || detalhes[selecionadoIdAtual] || erroDetalhe?.id === selecionadoIdAtual) return;
 
-  function confirmarModal(motivo: string, mensagem: string) {
-    if (!selecionado || !modal) return;
-    const texto = mensagem || motivo;
+    let cancelado = false;
+    const id = selecionadoIdAtual;
+    api
+      .get<EntregadorDetalheApi>(`/api/backoffice/entregadores/${encodeURIComponent(id)}`)
+      .then((resposta) => {
+        if (!cancelado) setDetalhes((atuais) => ({ ...atuais, [id]: mapearDetalhe(resposta) }));
+      })
+      .catch((erro) => {
+        if (!cancelado) {
+          setErroDetalhe({
+            id,
+            mensagem: mensagemFalha(erro, "Não foi possível abrir este cadastro."),
+          });
+        }
+      });
 
-    if (modal.tipo === "documento") {
-      mudarDocumento(selecionado, modal.documento.id, { status: "Rejeitado", motivoRejeicao: texto });
-      setAviso(`${modal.documento.tipo} rejeitad${artigoDocumento(modal.documento.tipo)}. ${selecionado.nome} recebeu o motivo por e-mail.`);
-    } else if (modal.tipo === "reprovar") {
-      atualizar(selecionado.id, (e) => ({ ...e, status: "Reprovado" }));
-      setAviso(`Cadastro de ${selecionado.nome} reprovado. O motivo foi enviado por e-mail.`);
-    } else {
-      atualizar(selecionado.id, (e) => ({ ...e, status: "Suspenso" }));
-      setAviso(`Cadastro de ${selecionado.nome} suspenso: não recebe mais ofertas.`);
+    return () => {
+      cancelado = true;
+    };
+  }, [selecionadoIdAtual, detalhes, erroDetalhe]);
+
+  const carregandoDetalhe = !!selecionadoIdAtual && !selecionado && erroDetalhe?.id !== selecionadoIdAtual;
+
+  useEffect(
+    () => () => {
+      if (urlArquivo) URL.revokeObjectURL(urlArquivo);
+    },
+    [urlArquivo]
+  );
+
+  async function abrirArquivo(documento: DocumentoTela) {
+    const requestId = ++requisicaoArquivo.current;
+    const accessToken = token.obter();
+    if (!accessToken) {
+      setErroApi("Entre no painel para abrir os documentos.");
+      return;
     }
-    setModal(null);
+    if (!documento.urlArquivo) {
+      setErroApi("Este documento ainda não tem um arquivo disponível.");
+      return;
+    }
+
+    setErroApi(null);
+    setCarregandoArquivoId(documento.id);
+    try {
+      const resposta = await fetch(`${URL_API}${documento.urlArquivo}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!resposta.ok) {
+        let mensagem = "Não foi possível carregar o arquivo.";
+        try {
+          const erro = (await resposta.json()) as { mensagem?: string };
+          mensagem = erro.mensagem ?? mensagem;
+        } catch {
+          // A resposta pode não conter JSON.
+        }
+        throw new Error(`Erro ${resposta.status}: ${mensagem}`);
+      }
+
+      const arquivoBlob = await resposta.blob();
+      if (!arquivoBlob.type.startsWith("image/")) {
+        throw new Error("O arquivo recebido não é uma imagem compatível.");
+      }
+      if (requestId !== requisicaoArquivo.current) return;
+
+      setUrlArquivo(URL.createObjectURL(arquivoBlob));
+      setArquivo(documento);
+    } catch (erro) {
+      if (requestId === requisicaoArquivo.current) {
+        setErroApi(mensagemFalha(erro, "Não foi possível carregar o arquivo."));
+      }
+    } finally {
+      if (requestId === requisicaoArquivo.current) setCarregandoArquivoId(null);
+    }
   }
 
-  function aprovarCadastro(e: EntregadorAdmin) {
-    atualizar(e.id, (x) => ({ ...x, status: "Ativo" }));
-    setAviso(`Cadastro de ${e.nome} aprovado. O aviso foi enviado por e-mail.`);
+  function fecharArquivo() {
+    requisicaoArquivo.current += 1;
+    setArquivo(null);
+    setUrlArquivo(null);
+    setCarregandoArquivoId(null);
   }
 
-  function reativar(e: EntregadorAdmin) {
-    atualizar(e.id, (x) => ({ ...x, status: "Ativo" }));
-    setAviso(`Cadastro de ${e.nome} reativado.`);
+  function invalidarDetalhe(id: string) {
+    setDetalhes((atuais) => {
+      const atualizados = { ...atuais };
+      delete atualizados[id];
+      return atualizados;
+    });
+    setVersao((atual) => atual + 1);
+  }
+
+  async function aprovarDocumento(e: EntregadorTela, d: DocumentoTela) {
+    if (enviandoAcao) return;
+    setEnviandoAcao(true);
+    setErroApi(null);
+    try {
+      await api.post(`/api/backoffice/documentos/${encodeURIComponent(d.id)}/aprovar`);
+      setAviso(`${nomeTipoDocumento(d.tipo)} aprovado.`);
+      invalidarDetalhe(e.id);
+    } catch (erro) {
+      setErroApi(mensagemFalha(erro, "Não foi possível aprovar o documento."));
+    } finally {
+      setEnviandoAcao(false);
+    }
+  }
+
+  async function confirmarModal(motivo: string, mensagem: string) {
+    if (!selecionado || !modal || enviandoAcao) return;
+    const texto = mensagem || motivo;
+    setEnviandoAcao(true);
+    setErroApi(null);
+    try {
+      if (modal.tipo === "documento") {
+        await api.post(`/api/backoffice/documentos/${encodeURIComponent(modal.documento.id)}/rejeitar`, { motivo: texto });
+        setAviso(`${nomeTipoDocumento(modal.documento.tipo)} rejeitado. ${selecionado.nome} receberá o motivo por e-mail.`);
+      } else if (modal.tipo === "reprovar") {
+        await api.post(`/api/backoffice/entregadores/${encodeURIComponent(selecionado.id)}/reprovar`, { motivo: texto });
+        setAviso(`Cadastro de ${selecionado.nome} reprovado.`);
+      } else {
+        await api.post(`/api/backoffice/entregadores/${encodeURIComponent(selecionado.id)}/suspender`, { motivo: texto });
+        setAviso(`Cadastro de ${selecionado.nome} suspenso.`);
+      }
+      setModal(null);
+      invalidarDetalhe(selecionado.id);
+    } catch (erro) {
+      setErroApi(mensagemFalha(erro, "Não foi possível salvar esta decisão."));
+    } finally {
+      setEnviandoAcao(false);
+    }
+  }
+
+  async function aprovarCadastro(e: EntregadorTela) {
+    if (enviandoAcao) return;
+    setEnviandoAcao(true);
+    setErroApi(null);
+    try {
+      await api.post(`/api/backoffice/entregadores/${encodeURIComponent(e.id)}/aprovar`);
+      setAviso(`Cadastro de ${e.nome} aprovado.`);
+      invalidarDetalhe(e.id);
+    } catch (erro) {
+      setErroApi(mensagemFalha(erro, "Não foi possível aprovar o cadastro."));
+    } finally {
+      setEnviandoAcao(false);
+    }
+  }
+
+  async function reativar(e: EntregadorTela) {
+    if (enviandoAcao) return;
+    setEnviandoAcao(true);
+    setErroApi(null);
+    try {
+      await api.post(`/api/backoffice/entregadores/${encodeURIComponent(e.id)}/reativar`);
+      setAviso(`Cadastro de ${e.nome} reativado.`);
+      invalidarDetalhe(e.id);
+    } catch (erro) {
+      setErroApi(mensagemFalha(erro, "Não foi possível reativar o cadastro."));
+    } finally {
+      setEnviandoAcao(false);
+    }
   }
 
   const pend = selecionado ? pendencias(selecionado) : [];
   const enviados = selecionado?.documentos.length ?? 0;
+  const tiposObrigatorios = selecionado ? documentosExigidos(selecionado) : [];
+  const tiposDocumentosVisiveis: TipoDocumentoTela[] = selecionado
+    ? [
+        ...tiposObrigatorios,
+        ...selecionado.documentos
+          .map((documento) => documento.tipo)
+          .filter((tipo) => !tiposObrigatorios.includes(tipo as TipoDocumento)),
+      ]
+    : [];
 
   return (
     <section className={styles.paginaEntregadores}>
@@ -222,6 +578,12 @@ export default function EntregadoresAdmin() {
         <p className={styles.aviso} role="status">
           <TbCircleCheckFilled aria-hidden="true" />
           {aviso}
+        </p>
+      )}
+      {erroApi && (
+        <p className={styles.erroApi} role="alert">
+          <TbAlertCircle aria-hidden="true" />
+          {erroApi}
         </p>
       )}
 
@@ -241,7 +603,11 @@ export default function EntregadoresAdmin() {
                 role="tab"
                 aria-selected={aba === opcao}
                 className={`${styles.aba} ${aba === opcao ? styles.abaAtiva : ""}`}
-                onClick={() => setAba(opcao)}
+                onClick={() => {
+                  setAba(opcao);
+                  setSelecionadoId(null);
+                  setErroDetalhe(null);
+                }}
               >
                 <span>{NOME_ABA[opcao]}</span>
                 <strong>{contagem(opcao)}</strong>
@@ -262,17 +628,28 @@ export default function EntregadoresAdmin() {
 
           <div className={styles.listaFila}>
             {fila.length === 0 ? (
-              <p className={styles.vazio}>{busca ? "Ninguém encontrado com essa busca." : "Nenhum entregador nesta situação."}</p>
+              <p className={styles.vazio}>
+                {carregandoFila
+                  ? "Carregando entregadores..."
+                  : erroApi
+                    ? "Não foi possível carregar a lista."
+                    : busca
+                      ? "Ninguém encontrado com essa busca."
+                      : "Nenhum entregador nesta situação."}
+              </p>
             ) : (
               fila.map((e) => {
                 const etiqueta = etiquetaFila(e);
-                const ativo = e.id === selecionado?.id;
+                const ativo = e.id === idSelecionado;
                 return (
                   <button
                     key={e.id}
                     type="button"
                     className={`${styles.itemFila} ${ativo ? styles.itemSelecionado : ""}`}
-                    onClick={() => setSelecionadoId(e.id)}
+                    onClick={() => {
+                      setSelecionadoId(e.id);
+                      setErroDetalhe(null);
+                    }}
                     aria-current={ativo ? "true" : undefined}
                   >
                     <span className={styles.avatar}>{iniciais(e.nome)}</span>
@@ -282,7 +659,7 @@ export default function EntregadoresAdmin() {
                         <span className={styles.tempo}>{tempoRelativo(e.criadoEm)}</span>
                       </span>
                       <span className={styles.veiculoItem}>
-                        {e.tipoVeiculo} · {e.placa ?? "sem placa"} · {e.cidade}
+                        {nomeTipoVeiculo(e.tipoVeiculo)} · {e.placa ?? "sem placa"} · {e.cidade}
                       </span>
                       <span className={`${styles.etiqueta} ${etiqueta.classe}`}>{etiqueta.texto}</span>
                     </span>
@@ -295,8 +672,18 @@ export default function EntregadoresAdmin() {
 
         {/* ----- Detalhe ----- */}
         <section className={styles.detalhe} aria-label="Cadastro do entregador">
-          {!selecionado ? (
-            <p className={styles.detalheVazio}>Selecione um entregador para ver o cadastro.</p>
+          {!selecionadoResumo ? (
+            <p className={styles.detalheVazio}>
+              {carregandoFila ? "Carregando entregadores..." : "Selecione um entregador para ver o cadastro."}
+            </p>
+          ) : !selecionado ? (
+            <p className={styles.detalheVazio}>
+              {erroDetalhe?.id === selecionadoResumo.id
+                ? erroDetalhe.mensagem
+                : carregandoDetalhe
+                  ? "Carregando cadastro..."
+                  : "Não foi possível abrir este cadastro."}
+            </p>
           ) : (
             <>
               <div className={styles.conteudoDetalhe}>
@@ -317,11 +704,13 @@ export default function EntregadoresAdmin() {
                   <div className={styles.dado}>
                     <span className={styles.rotuloDado}>Veículo</span>
                     <strong>
-                      {selecionado.tipoVeiculo}
+                      {nomeTipoVeiculo(selecionado.tipoVeiculo)}
                       {selecionado.modeloVeiculo && ` · ${selecionado.modeloVeiculo}`}
                     </strong>
                     <span className={styles.dica}>
-                      {selecionado.placa ? `Placa ${selecionado.placa} · ${selecionado.anoVeiculo ?? ""}` : "Sem placa"}
+                      {selecionado.placa
+                        ? `Placa ${selecionado.placa}${selecionado.anoVeiculo ? ` · ${selecionado.anoVeiculo}` : ""}`
+                        : "Sem placa"}
                     </span>
                   </div>
                   <div className={styles.dado}>
@@ -375,7 +764,8 @@ export default function EntregadoresAdmin() {
                   </div>
 
                   <div className={styles.documentos}>
-                    {documentosExigidos(selecionado).map((tipo) => {
+                    {tiposDocumentosVisiveis.map((tipo) => {
+                      const nome = nomeTipoDocumento(tipo);
                       const d = selecionado.documentos.find((x) => x.tipo === tipo);
                       if (!d) {
                         return (
@@ -385,7 +775,7 @@ export default function EntregadoresAdmin() {
                               <span>Aguardando envio</span>
                             </div>
                             <div className={styles.linhaDocumento}>
-                              <strong>{tipo}</strong>
+                              <strong>{nome}</strong>
                               <span className={`${styles.etiqueta} ${styles.etiquetaNeutra}`}>Não enviado</span>
                             </div>
                           </article>
@@ -393,25 +783,31 @@ export default function EntregadoresAdmin() {
                       }
 
                       const etiqueta = ETIQUETA_DOCUMENTO[d.status];
-                      const agora = d.analisadoEm && Date.now() - new Date(d.analisadoEm).getTime() < 60_000;
                       return (
                         <article
                           key={d.id}
                           className={`${styles.documento} ${d.status === "Pendente" ? styles.documentoPendente : ""}`}
                         >
-                          <button type="button" className={styles.miniatura} onClick={() => setArquivo(d)}>
+                          <button
+                            type="button"
+                            className={styles.miniatura}
+                            onClick={() => void abrirArquivo(d)}
+                            disabled={!d.urlArquivo || carregandoArquivoId !== null}
+                          >
                             <TbFileText aria-hidden="true" />
-                            <span>Ver arquivo</span>
+                            <span>
+                              {carregandoArquivoId === d.id ? "Carregando arquivo..." : d.urlArquivo ? "Ver arquivo" : "Arquivo indisponível"}
+                            </span>
                           </button>
                           <div className={styles.linhaDocumento}>
-                            <strong>{d.tipo}</strong>
+                            <strong>{nome}</strong>
                             <span className={`${styles.etiqueta} ${etiqueta.classe}`}>{etiqueta.texto}</span>
                           </div>
                           <span className={styles.dica}>{d.detalhe ?? `Enviada em ${data(d.criadoEm)}`}</span>
 
                           {d.status === "Aprovado" && (
                             <span className={styles.dica}>
-                              {agora ? "Aprovado agora" : `Aprovado por ${d.analisadoPor} · ${diaMes(d.analisadoEm!)}`}
+                              {d.analisadoEm ? `Aprovado em ${diaMes(d.analisadoEm)}` : "Aprovado"}
                             </span>
                           )}
                           {d.status === "Rejeitado" && <span className={styles.motivoRejeicao}>{d.motivoRejeicao}</span>}
@@ -420,11 +816,17 @@ export default function EntregadoresAdmin() {
                               <button
                                 type="button"
                                 className={styles.botaoRejeitar}
+                                disabled={enviandoAcao}
                                 onClick={() => setModal({ tipo: "documento", documento: d })}
                               >
                                 Rejeitar
                               </button>
-                              <button type="button" className={styles.botaoAprovar} onClick={() => aprovarDocumento(selecionado, d)}>
+                              <button
+                                type="button"
+                                className={styles.botaoAprovar}
+                                disabled={enviandoAcao}
+                                onClick={() => void aprovarDocumento(selecionado, d)}
+                              >
                                 Aprovar
                               </button>
                             </div>
@@ -449,14 +851,19 @@ export default function EntregadoresAdmin() {
                       )}
                       <span className={styles.dica}>O entregador recebe um e-mail a cada decisão.</span>
                     </div>
-                    <button type="button" className={styles.botaoReprovar} onClick={() => setModal({ tipo: "reprovar" })}>
+                    <button
+                      type="button"
+                      className={styles.botaoReprovar}
+                      disabled={enviandoAcao}
+                      onClick={() => setModal({ tipo: "reprovar" })}
+                    >
                       Reprovar
                     </button>
                     <button
                       type="button"
                       className={styles.botaoAprovarCadastro}
-                      disabled={pend.length > 0}
-                      onClick={() => aprovarCadastro(selecionado)}
+                      disabled={pend.length > 0 || enviandoAcao}
+                      onClick={() => void aprovarCadastro(selecionado)}
                     >
                       Aprovar cadastro
                     </button>
@@ -469,7 +876,12 @@ export default function EntregadoresAdmin() {
                       <strong className={styles.resumoOk}>Cadastro ativo</strong>
                       <span className={styles.dica}>Recebe ofertas das lojas da rede.</span>
                     </div>
-                    <button type="button" className={styles.botaoReprovar} onClick={() => setModal({ tipo: "suspender" })}>
+                    <button
+                      type="button"
+                      className={styles.botaoReprovar}
+                      disabled={enviandoAcao}
+                      onClick={() => setModal({ tipo: "suspender" })}
+                    >
                       Suspender
                     </button>
                   </>
@@ -481,7 +893,12 @@ export default function EntregadoresAdmin() {
                       <strong className={styles.resumoAviso}>Cadastro suspenso</strong>
                       <span className={styles.dica}>Não recebe ofertas até ser reativado.</span>
                     </div>
-                    <button type="button" className={styles.botaoAprovarCadastro} onClick={() => reativar(selecionado)}>
+                    <button
+                      type="button"
+                      className={styles.botaoAprovarCadastro}
+                      disabled={enviandoAcao}
+                      onClick={() => void reativar(selecionado)}
+                    >
                       Reativar
                     </button>
                   </>
@@ -510,12 +927,16 @@ export default function EntregadoresAdmin() {
           motivos={
             modal?.tipo === "documento" ? MOTIVOS_DOCUMENTO : modal?.tipo === "suspender" ? MOTIVOS_SUSPENSAO : MOTIVOS_CADASTRO
           }
-          documento={modal?.tipo === "documento" ? modal.documento.tipo : undefined}
+          documento={
+            modal?.tipo === "documento" && modal.documento.tipo !== "DocumentoIdentidade"
+              ? modal.documento.tipo
+              : undefined
+          }
           aviso={
             modal?.tipo === "documento" ? (
               <>
-                O motivo vai por e-mail para {selecionado.email}. No app, {artigoDocumento(modal.documento.tipo)} {nomeDocumento(modal.documento.tipo)} volta
-                para &quot;enviar de novo&quot; e o cadastro continua em análise.
+                O motivo vai por e-mail para {selecionado.email}. No app, {artigoTipoDocumento(modal.documento.tipo)}{" "}
+                {nomeTipoDocumento(modal.documento.tipo)} volta para &quot;enviar de novo&quot; e o cadastro continua em análise.
               </>
             ) : modal?.tipo === "suspender" ? (
               <>O motivo vai por e-mail para {selecionado.email}. Enquanto estiver suspenso, ele não recebe ofertas.</>
@@ -533,9 +954,10 @@ export default function EntregadoresAdmin() {
 
       <ModalArquivoAdmin
         aberto={arquivo !== null}
-        titulo={arquivo ? `${arquivo.tipo} · ${selecionado?.nome ?? ""}` : ""}
+        titulo={arquivo ? `${nomeTipoDocumento(arquivo.tipo)} · ${selecionado?.nome ?? ""}` : ""}
         subtitulo={arquivo ? (arquivo.detalhe ?? `Enviada em ${data(arquivo.criadoEm)}`) : undefined}
-        onFechar={() => setArquivo(null)}
+        urlArquivo={urlArquivo}
+        onFechar={fecharArquivo}
       />
     </section>
   );

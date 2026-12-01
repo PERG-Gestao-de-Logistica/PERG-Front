@@ -38,6 +38,26 @@
   font-size: 1.4rem;
 }
 
+.erroApi {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacamento-sm);
+  margin: 0 0 var(--espacamento-sm);
+  padding: var(--espacamento-sm) var(--espacamento-md);
+  border: var(--largura-borda) solid var(--cor-perigo);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-primaria-profunda);
+  color: var(--cor-texto-branco);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+}
+
+.erroApi svg {
+  flex-shrink: 0;
+  color: var(--cor-perigo);
+  font-size: 1.2rem;
+}
+
 @keyframes entrar {
   from {
     opacity: 0;
@@ -504,6 +524,14 @@
 
 button.miniatura:hover {
   box-shadow: var(--sombra-interna-destaque);
+}
+
+button.miniatura:disabled,
+.botaoRejeitar:disabled,
+.botaoAprovar:disabled,
+.botaoReprovar:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .documentoFaltando .miniatura {

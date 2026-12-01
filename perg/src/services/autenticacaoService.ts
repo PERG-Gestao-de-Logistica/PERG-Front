@@ -5,6 +5,9 @@ export const autenticacaoService = {
   login: (email: string, senha: string) =>
     api.post<RespostaLogin>("/api/Usuarios/login", { email, senha }),
 
+  loginBackoffice: (email: string, senha: string) =>
+    api.post<RespostaLogin>("/api/backoffice/login", { email, senha }),
+
   eu: () => api.get<UsuarioLogado>("/api/Usuarios/eu"),
 
   trocarSenha: (senhaAtual: string, novaSenha: string) =>
