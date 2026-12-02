@@ -1,4 +1,4 @@
-import type { DocumentoEntregador, EntregadorAdmin } from "@/types/entregador";
+import type { DocumentoEntregador, EntregadorAdmin } from "@/@types/entregador";
 
 // Datas relativas a agora, para o "há 3 dias" não envelhecer
 const horasAtras = (horas: number) => new Date(Date.now() - horas * 3600_000).toISOString();

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { IoClose } from "react-icons/io5";
 import { TbCheck, TbMail } from "react-icons/tb";
-import { artigoDocumento, nomeDocumento as nomeDoTipo } from "@/types/entregador";
-import type { MotivoPronto, TipoDocumento } from "@/types/entregador";
+import { artigoDocumento, nomeDocumento as nomeDoTipo } from "@/@types/entregador";
+import type { MotivoPronto, TipoDocumento } from "@/@types/entregador";
 import styles from "./modalMotivoAdmin.module.css";
 
 const LIMITE_MENSAGEM = 500;

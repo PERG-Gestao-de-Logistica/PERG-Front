@@ -9,8 +9,8 @@ import {
   MOTIVOS_SUSPENSAO,
   NOME_ABA,
   NOME_STATUS,
-} from "@/types/entregador";
-import { artigoDocumento, nomeDocumento } from "@/types/entregador";
+} from "@/@types/entregador";
+import { artigoDocumento, nomeDocumento } from "@/@types/entregador";
 import type {
   AbaFila,
   DocumentoEntregador,
@@ -19,7 +19,7 @@ import type {
   StatusEntregador,
   TipoDocumento,
   TipoVeiculo,
-} from "@/types/entregador";
+} from "@/@types/entregador";
 import styles from "./entregadores.module.css";
 
 const ABAS: AbaFila[] = ["EmAnalise", "Ativo", "Suspenso"];

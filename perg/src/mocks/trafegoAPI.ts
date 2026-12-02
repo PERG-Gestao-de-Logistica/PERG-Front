@@ -1,4 +1,4 @@
-import { IndiceAPI } from "@/types/trafegoAPI";
+import { IndiceAPI } from "@/@types/trafegoAPI";
 
 export const indicesExemplos: IndiceAPI[] = [
      {
