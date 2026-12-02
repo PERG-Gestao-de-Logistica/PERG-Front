@@ -3,6 +3,19 @@
   min-width: 0;
 }
 
+/* Selecionada com "Cancelar rota": a borda fica no item inteiro e a rota perde a borda própria */
+.itemListaComAcoes {
+  border: 2px solid var(--cor-rota, var(--cor-borda));
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-fundo-claro);
+  overflow: hidden;
+}
+
+.itemListaComAcoes .item {
+  border: none;
+  border-radius: 0;
+}
+
 .item {
   width: 100%;
   display: grid;
@@ -78,11 +91,8 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: var(--espacamento-sm);
-  margin-top: calc(var(--espacamento-xs) * -1);
-  padding: var(--espacamento-sm) var(--espacamento-md);
-  border: 2px solid var(--cor-rota, var(--cor-borda));
-  border-top: none;
-  border-radius: 0 0 var(--raio-pequeno) var(--raio-pequeno);
+  padding: var(--espacamento-xs) var(--espacamento-md) var(--espacamento-sm);
+  border-top: 1px solid rgba(148, 147, 152, 0.25);
   background-color: var(--cor-fundo-claro);
 }
 

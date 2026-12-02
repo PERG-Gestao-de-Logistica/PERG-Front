@@ -35,15 +35,17 @@
 }
 
 .avisoProblemas {
-  margin-top: calc(-1 * var(--espacamento-xs));
+  margin: calc(-1 * var(--espacamento-xs)) 0 0;
   font-family: var(--fonte-texto);
   font-size: var(--tamanho-texto-auxiliar);
-  font-weight: var(--peso-semi-negrito);
-  color: var(--cor-perigo);
-  text-decoration: none;
+  font-weight: var(--peso-regular);
+  line-height: 1.4;
+  color: var(--cor-texto-secundario);
 }
 
-.avisoProblemas:hover {
+.avisoProblemas a {
+  color: var(--cor-secundaria-verde);
+  font-weight: var(--peso-semi-negrito);
   text-decoration: underline;
 }
 
@@ -261,4 +263,4 @@
     align-items: flex-start;
     gap: var(--espacamento-xs);
   }
-}
+}

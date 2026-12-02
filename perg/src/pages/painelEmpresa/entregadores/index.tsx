@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
 import { FaMotorcycle, FaCarSide, FaTruck, FaBicycle, FaShuttleVan } from "react-icons/fa";
 import { TbGridDots } from "react-icons/tb";
 import type {
@@ -106,6 +107,17 @@ export default function Entregadores() {
     const [filtroVeiculo, setFiltroVeiculo] = useState<FiltroVeiculo>("todos");
     const [entregadorSelecionadoId, setEntregadorSelecionadoId] =
         useState<string | null>(null);
+    const router = useRouter();
+
+    // Link da busca do cabeçalho: ?entregador={id} já abre esse entregador
+    useEffect(() => {
+        const { entregador } = router.query;
+        if (typeof entregador === "string" && entregador) {
+            setFiltroCategoria("todos");
+            setFiltroVeiculo("todos");
+            setEntregadorSelecionadoId(entregador);
+        }
+    }, [router.query]);
 
     const carregar = useCallback(() => {
         return entregadoresService

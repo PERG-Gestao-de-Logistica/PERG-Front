@@ -65,6 +65,7 @@ export default function ModalNovoPedido({
   const [complemento, setComplemento] = useState("");
   const [local, setLocal] = useState<{ bairro: string; cidade: string; uf: string } | null>(null);
   const [peso, setPeso] = useState("");
+  const [valorDeclarado, setValorDeclarado] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
@@ -84,6 +85,7 @@ export default function ModalNovoPedido({
     setComplemento("");
     setLocal(null);
     setPeso("");
+    setValorDeclarado("");
     setObservacoes("");
     setErro("");
     setSucesso("");
@@ -145,6 +147,7 @@ export default function ModalNovoPedido({
         ...local,
         ...(janela ?? {}),
         pesoKg: Number(peso.replace(",", ".")) || 0,
+        valorDeclarado: valorDeclarado.trim() ? Number(valorDeclarado.replace(",", ".")) : undefined,
         volumes,
         observacoes: observacoes.trim() || undefined,
       });
@@ -469,7 +472,22 @@ export default function ModalNovoPedido({
                   </p>
                 </div>
 
-                {/* Valor declarado (seguro da carga): a API ainda não guarda esse dado */}
+                <p className={styles.campo}>
+                  <label htmlFor="valorDeclarado" className={styles.rotulo}>
+                    Valor declarado (R$) <span className={styles.opcional}>opcional</span>
+                  </label>
+                  <input
+                    id="valorDeclarado"
+                    name="valorDeclarado"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="0,00"
+                    className={styles.input}
+                    value={valorDeclarado}
+                    onChange={(e) => setValorDeclarado(e.target.value)}
+                  />
+                </p>
 
                 <p className={styles.campo}>
                   <label htmlFor="observacoes" className={styles.rotulo}>

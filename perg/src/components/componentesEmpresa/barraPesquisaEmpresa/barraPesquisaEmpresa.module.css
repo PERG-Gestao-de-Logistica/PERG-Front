@@ -1,3 +1,8 @@
+.caixa {
+  position: relative;
+  width: 100%;
+}
+
 .barraPesquisa {
   display: flex;
   align-items: center;
@@ -68,4 +73,102 @@
   .icone {
     font-size: 1.25rem;
   }
+}
+
+/* * Lista de resultados que abre embaixo da barra */
+.lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+  padding: var(--espacamento-xs);
+  background-color: var(--cor-superficie-branca);
+  border: var(--largura-borda) solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-secundaria-verde) transparent;
+}
+
+.grupo + .grupo {
+  margin-top: var(--espacamento-xs);
+  padding-top: var(--espacamento-xs);
+  border-top: 1px solid rgba(148, 147, 152, 0.25);
+}
+
+.grupo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tituloGrupo {
+  margin: 0;
+  padding: 4px var(--espacamento-sm);
+  font-family: var(--fonte-texto);
+  font-size: calc(var(--tamanho-texto-auxiliar) - 0.05rem);
+  font-weight: var(--peso-semi-negrito);
+  color: var(--cor-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-sm);
+  width: 100%;
+  padding: var(--espacamento-xs) var(--espacamento-sm);
+  border: none;
+  border-radius: calc(var(--raio-pequeno) - 0.25rem);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+}
+
+.itemAtivo {
+  background-color: var(--cor-fundo-verde-claro);
+}
+
+.iconeItem {
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  color: var(--cor-secundaria-verde);
+}
+
+.textoItem {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tituloItem,
+.detalheItem {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--fonte-texto);
+}
+
+.tituloItem {
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-semi-negrito);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.detalheItem {
+  font-size: calc(var(--tamanho-texto-auxiliar) - 0.05rem);
+  color: var(--cor-texto-secundario);
+}
+
+.vazio {
+  margin: 0;
+  padding: var(--espacamento-sm);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
 }

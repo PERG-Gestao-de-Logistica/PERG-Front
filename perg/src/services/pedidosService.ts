@@ -16,6 +16,8 @@ export interface NovoPedido {
   janelaInicio?: string;
   janelaFim?: string;
   pesoKg: number;
+  // Valor da mercadoria em reais (opcional)
+  valorDeclarado?: number;
   volumes: number;
   observacoes?: string;
 }

@@ -48,12 +48,17 @@ export default function ItemRotaGerada({
     }
   }
 
+  const comAcoes = selecionada && !!onCancelar;
+
   return (
-    <li className={styles.itemLista}>
+    // Com "Cancelar rota" aberto, a borda colorida passa para o item inteiro (rota + ações numa caixa só)
+    <li
+      className={`${styles.itemLista} ${comAcoes ? styles.itemListaComAcoes : ""}`}
+      style={{ "--cor-rota": cor } as CSSProperties}
+    >
       <button
         type="button"
         onClick={() => onSelecionar(rota.id)}
-        style={{ "--cor-rota": cor } as CSSProperties}
         className={`${styles.item} ${
           selecionada ? styles.itemSelecionado : ""
         }`}
@@ -79,7 +84,7 @@ export default function ItemRotaGerada({
       </button>
 
       {selecionada && onCancelar && (
-        <div className={styles.acoesRota} style={{ "--cor-rota": cor } as CSSProperties}>
+        <div className={styles.acoesRota}>
           {confirmando ? (
             <>
               <span className={styles.textoConfirmacao}>Os pedidos voltam para Novo. Cancelar a rota?</span>
@@ -99,4 +104,4 @@ export default function ItemRotaGerada({
       )}
     </li>
   );
-}
+}

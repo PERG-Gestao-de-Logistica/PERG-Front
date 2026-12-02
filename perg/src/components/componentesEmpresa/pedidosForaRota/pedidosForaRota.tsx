@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { IoClose } from "react-icons/io5";
+import { TbAlertCircle, TbCalendarTime, TbInfoCircle } from "react-icons/tb";
 import type { PedidoForaDaRota } from "@/@types/rota";
 import styles from "./pedidosForaRota.module.css";
 
@@ -8,15 +9,35 @@ interface PedidosForaRotaProps {
   onFechar: () => void;
 }
 
+// Nem todo pedido de fora é problema: agendado para outro dia, retirada e outra origem só não entram nesta rota.
+// O resto (endereço sem confirmação, janela vencida, não coube...) pede um ajuste da loja.
+function tipoMotivo(motivo: string): "esperando" | "ajuste" {
+  const m = motivo.toLowerCase();
+  return m.startsWith("agendado para") || m.includes("retirada") || m.includes("outra origem") ? "esperando" : "ajuste";
+}
+
 // Pedidos que a última roteirização deixou de fora, com o motivo de cada um
 export default function PedidosForaRota({ pedidos, onFechar }: PedidosForaRotaProps) {
   if (pedidos.length === 0) return null;
 
+  const ajuste = pedidos.filter((p) => tipoMotivo(p.motivo) === "ajuste");
+  const esperando = pedidos.filter((p) => tipoMotivo(p.motivo) === "esperando");
+  // Os que pedem ajuste aparecem primeiro
+  const ordenados = [...ajuste, ...esperando];
+
   return (
     <details className={styles.bloco}>
       <summary className={styles.resumo}>
-        <span>
-          {pedidos.length} {pedidos.length === 1 ? "pedido ficou" : "pedidos ficaram"} de fora
+        <span className={styles.textoResumo}>
+          <TbInfoCircle className={styles.iconeResumo} aria-hidden="true" />
+          {pedidos.length} {pedidos.length === 1 ? "pedido não entrou" : "pedidos não entraram"} nesta roteirização
+          {esperando.length > 0 && <span className={styles.parte}> · {esperando.length} para outro dia</span>}
+          {ajuste.length > 0 && (
+            <span className={`${styles.parte} ${styles.parteAjuste}`}>
+              {" "}
+              · {ajuste.length} {ajuste.length === 1 ? "precisa" : "precisam"} de ajuste
+            </span>
+          )}
         </span>
         <button
           type="button"
@@ -32,17 +53,23 @@ export default function PedidosForaRota({ pedidos, onFechar }: PedidosForaRotaPr
       </summary>
 
       <ul className={styles.lista}>
-        {pedidos.map((p) => (
-          <li key={p.pedidoId}>
-            <Link href={`/painelEmpresa/pedidos?pedido=${p.pedidoId}`} className={styles.item}>
-              <span className={styles.titulo}>
-                <span className={styles.numero}>#{p.numeroPedido}</span>
-                {p.clienteNome && <span className={styles.cliente}>{p.clienteNome}</span>}
-              </span>
-              <span className={styles.motivo}>{p.motivo}</span>
-            </Link>
-          </li>
-        ))}
+        {ordenados.map((p) => {
+          const precisaAjuste = tipoMotivo(p.motivo) === "ajuste";
+          return (
+            <li key={p.pedidoId}>
+              <Link href={`/painelEmpresa/pedidos?pedido=${p.pedidoId}`} className={styles.item}>
+                <span className={styles.titulo}>
+                  <span className={styles.numero}>#{p.numeroPedido}</span>
+                  {p.clienteNome && <span className={styles.cliente}>{p.clienteNome}</span>}
+                </span>
+                <span className={`${styles.motivo} ${precisaAjuste ? styles.motivoAjuste : ""}`}>
+                  {precisaAjuste ? <TbAlertCircle aria-hidden="true" /> : <TbCalendarTime aria-hidden="true" />}
+                  {p.motivo}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </details>
   );

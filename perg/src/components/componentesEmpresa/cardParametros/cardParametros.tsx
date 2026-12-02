@@ -57,9 +57,10 @@ export default function CardParametros({
       </header>
 
       {pedidosComProblema > 0 && (
-        <Link href="/painelEmpresa/pedidos?aba=problemas" className={styles.avisoProblemas}>
-          {pedidosComProblema} {pedidosComProblema === 1 ? "pedido com problema não vai entrar" : "pedidos com problema não vão entrar"} nas rotas · Ver pedidos
-        </Link>
+        <p className={styles.avisoProblemas}>
+          {pedidosComProblema} {pedidosComProblema === 1 ? "pedido precisa" : "pedidos precisam"} de ajuste antes de entrar ·{" "}
+          <Link href="/painelEmpresa/pedidos?aba=problemas">ver</Link>
+        </p>
       )}
 
       <section className={styles.blocoParametro}>
@@ -119,4 +120,4 @@ export default function CardParametros({
       </button>
     </article>
   );
-}
+}

@@ -27,13 +27,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.replace("/login");
   }, [router]);
 
+  // Token vencido (a API respondeu 401): só limpa a sessão. As páginas do painel voltam
+  // para o login pela RotaProtegida; as públicas (rastreio, /integracao) continuam abertas.
+  const expirou = useCallback(() => {
+    token.remover();
+    setUsuario(null);
+  }, []);
+
   const atualizarUsuario = useCallback(async () => {
     setUsuario(await autenticacaoService.eu());
   }, []);
 
   // Ao abrir o site com um token salvo, busca o usuário; token inválido = sai
   useEffect(() => {
-    definirAoExpirar(sair);
+    definirAoExpirar(expirou);
     if (!token.obter()) {
       setCarregando(false);
       return;
@@ -44,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => token.remover())
       .finally(() => setCarregando(false));
     return () => definirAoExpirar(null);
-  }, [sair]);
+  }, [expirou]);
 
   const concluirLogin = async (novoToken: string) => {
     token.salvar(novoToken);
