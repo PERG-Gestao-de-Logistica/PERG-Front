@@ -325,7 +325,7 @@ export default function AlertasIncidentes() {
                       setDetalheSelecionado(null);
                       setCarregandoDetalhe(true);
                       setAdministradorSelecionadoId(null);
-                      setEditandoAtribuicao(false);
+                      setEditandoAtribuicao(true);
                       setErro(null);
                     }}
                     type="button"
