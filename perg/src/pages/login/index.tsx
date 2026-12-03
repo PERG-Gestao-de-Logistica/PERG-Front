@@ -171,6 +171,7 @@ export default function Login() {
             </div>
 
             <div className={styles.opcoesFormulario}>
+              <div className={styles.grupoCheckbox}>
               <label htmlFor="lembrar" className={styles.rotuloCheckbox}>
                 <input
                   id="lembrar"
@@ -182,23 +183,24 @@ export default function Login() {
                 <span>Lembrar de mim</span>
               </label>
 
+              {/* Equipe do Perg: entra no painel admin (backoffice), não no painel da loja */}
+              <label htmlFor="souAdmin" className={styles.rotuloCheckbox}>
+                <input
+                  id="souAdmin"
+                  name="souAdmin"
+                  type="checkbox"
+                  className={styles.checkbox}
+                  checked={souAdmin}
+                  onChange={(e) => setSouAdmin(e.target.checked)}
+                />
+                <span>Sou administrador</span>
+              </label>
+              </div>
+
               <Link href="/recuperar-senha" className={styles.esqueciSenha}>
                 Esqueci minha senha
               </Link>
             </div>
-
-            {/* Equipe do Perg: entra no painel admin (backoffice), não no painel da loja */}
-            <label htmlFor="souAdmin" className={`${styles.rotuloCheckbox} ${styles.opcaoAdmin}`}>
-              <input
-                id="souAdmin"
-                name="souAdmin"
-                type="checkbox"
-                className={styles.checkbox}
-                checked={souAdmin}
-                onChange={(e) => setSouAdmin(e.target.checked)}
-              />
-              <span>Sou administrador do Perg</span>
-            </label>
 
             {senhaRedefinida && !erro && (
               <p role="status" style={{ color: "var(--cor-sucesso)", fontSize: 14, margin: 0 }}>
