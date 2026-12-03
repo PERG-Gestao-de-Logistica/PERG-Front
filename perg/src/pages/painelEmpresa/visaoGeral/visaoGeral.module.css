@@ -33,7 +33,18 @@
   box-shadow: var(--sombra-card);
   display: flex;
   flex-direction: row;
+  /* O conteúdo nunca sai do card (a imagem é cortada, o texto não) */
+  overflow: hidden;
+}
 
+/* Conteúdo um pouco mais para baixo dentro do card (Primeiros Passos e "Bom dia") */
+.primeirosPassos .conteudo {
+  padding-top: var(--espacamento-sm);
+}
+
+.passoFeito {
+  opacity: 0.6;
+  text-decoration: line-through;
 }
 
 .titulo {
@@ -79,15 +90,23 @@
   color: var(--cor-primaria-verde-escuro);
 }
 
-/* Card que substitui os Primeiros Passos: atalhos mais espaçados e imagem ocupando a altura toda */
+/* Card que substitui os Primeiros Passos: atalhos logo abaixo da saudação, com espaço que se ajusta à altura */
+.cardPronto .conteudo {
+  gap: var(--espacamento-xs);
+}
+
 .cardPronto .lista {
-  margin-top: var(--espacamento-lg);
+  margin-top: var(--espacamento-sm);
   margin-bottom: 0;
-  gap: var(--espacamento-md);
+  gap: clamp(4px, 1.2vh, var(--espacamento-md));
+}
+
+.cardPronto .atalho {
+  font-size: clamp(0.85rem, 1.6vh, var(--tamanho-texto));
 }
 
 .imagemPronto {
-  width: 45%;
+  width: 38%;
   height: 100%;
   min-width: 0;
   min-height: 0;
@@ -197,6 +216,13 @@
   min-height: 0;
   border-radius: var(--raio-padrao);
   box-shadow: var(--sombra-card);
+}
+
+/* Tela bem baixa: o card do "Bom dia" esconde a frase de status para os atalhos caberem */
+@media (min-width: 1201px) and (max-height: 640px) {
+  .cardPronto .status {
+    display: none;
+  }
 }
 
 @media (max-width: 1200px) and (min-width: 641px) {
