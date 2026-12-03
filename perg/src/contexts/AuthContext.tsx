@@ -9,6 +9,7 @@ interface AuthContextData {
   carregando: boolean;
   logado: boolean;
   entrar: (email: string, senha: string) => Promise<UsuarioLogado>;
+  entrarBackoffice: (email: string, senha: string) => Promise<void>;
   entrarComGoogle: (idToken: string) => Promise<UsuarioLogado>;
   sair: () => void;
   atualizarUsuario: () => Promise<void>;
@@ -41,12 +42,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Ao abrir o site com um token salvo, busca o usuário; token inválido = sai
   useEffect(() => {
     definirAoExpirar(expirou);
-    if (!token.obter()) {
-      setCarregando(false);
-      return;
-    }
-    autenticacaoService
-      .eu()
+    const tokenAtual = token.obter();
+    // Token do painel admin (backoffice) não é de loja: não busca o usuário da loja
+    const carregamentoUsuario =
+      tokenAtual && token.tipo() !== "backoffice"
+        ? autenticacaoService.eu()
+        : Promise.resolve(null);
+
+    carregamentoUsuario
       .then(setUsuario)
       .catch(() => token.remover())
       .finally(() => setCarregando(false));
@@ -63,12 +66,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const entrar = async (email: string, senha: string) =>
     concluirLogin((await autenticacaoService.login(email, senha)).token);
 
+  const entrarBackoffice = async (email: string, senha: string) => {
+    token.remover();
+    setUsuario(null);
+    const resposta = await autenticacaoService.loginBackoffice(email, senha);
+    token.salvar(resposta.token, "backoffice");
+  };
+
   const entrarComGoogle = async (idToken: string) =>
     concluirLogin((await autenticacaoService.loginGoogle(idToken)).token);
 
   return (
     <AuthContext.Provider
-      value={{ usuario, carregando, logado: !!usuario, entrar, entrarComGoogle, sair, atualizarUsuario }}
+      value={{
+        usuario,
+        carregando,
+        logado: !!usuario,
+        entrar,
+        entrarBackoffice,
+        entrarComGoogle,
+        sair,
+        atualizarUsuario,
+      }}
     >
       {children}
     </AuthContext.Provider>

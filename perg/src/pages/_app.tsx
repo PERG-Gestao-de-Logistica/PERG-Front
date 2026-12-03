@@ -3,7 +3,7 @@ import "./globals.css";
 import type { AppProps } from "next/app";
 import { Outfit, Urbanist } from "next/font/google";
 import { useRouter } from "next/router";
-import LayoutAdmin from "@/components/layouts/LayoutAdmin";
+import LayoutAdmin from "@/components/layouts/painelAdmin/LayoutAdmin";
 import LayoutEmpresa from "@/components/layouts/painelEmpresa/LayoutEmpresa";
 import RotaProtegida from "@/components/rotaProtegida";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -59,4 +59,4 @@ export default function App({ Component, pageProps }: AppProps) {
       </AuthProvider>
     </div>
   );
-}
+}

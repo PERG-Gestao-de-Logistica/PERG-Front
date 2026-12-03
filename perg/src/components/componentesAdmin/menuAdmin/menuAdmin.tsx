@@ -6,6 +6,8 @@ import { MdLogout } from "react-icons/md";
 import { RxHamburgerMenu } from "react-icons/rx";
 import styles from "./menuAdmin.module.css";
 import { useEffect, useState } from "react";
+import { HiOutlineIdentification } from "react-icons/hi2";
+import { useAuth } from "@/hooks/useAuth";
 
 //* // Array de configuração dos links do menu.
 const itensMenu = [
@@ -41,10 +43,17 @@ const itensMenu = [
     rota: "/painelAdmin/alertas",
     icone: TbAlertTriangle,
   },
+
+    {
+    nome: "Entregadores",
+    rota: "/painelAdmin/entregadores",
+    icone: HiOutlineIdentification,
+  },
 ];
 
 export default function MenuAdmin() {
   const router = useRouter();
+  const { sair } = useAuth();
 
   const [menuAberto, setMenuAberto] = useState(false);
 
@@ -127,7 +136,7 @@ export default function MenuAdmin() {
                   className={`${styles.item} ${ativo ? styles.itemAtivo : ""}`}
                   aria-current={ativo ? "page" : undefined}
                 >
-                  <Icone aria-hidden="true" size={32} />
+                  <Icone aria-hidden="true" size={28} />
                   <span>{item.nome}</span>
                 </Link>
               </li>
@@ -148,8 +157,9 @@ export default function MenuAdmin() {
           type="button"
           className={styles.botaoLogout}
           aria-label="Sair da conta"
+          onClick={sair}
         >
-          <MdLogout size={32} />
+          <MdLogout size={28} />
         </button>
       </footer>
     </aside>
