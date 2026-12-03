@@ -244,7 +244,8 @@
 .opcoesFormulario {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* "Esqueci minha senha" alinhado com a primeira opção */
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--espacamento-sm);
   margin-top: var(--espacamento-xs);
@@ -270,12 +271,11 @@
   flex-shrink: 0;
 }
 
-/* "Sou administrador do Perg": menos destaque que as opções da loja */
-.opcaoAdmin {
-  font-size: var(--tamanho-texto-auxiliar);
-  font-weight: var(--peso-regular);
-  font-family: var(--fonte-texto);
-  color: var(--cor-texto-secundario);
+/* "Lembrar de mim" e "Sou administrador" um embaixo do outro, à esquerda do "Esqueci minha senha" */
+.grupoCheckbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-xs);
 }
 
 .esqueciSenha {
