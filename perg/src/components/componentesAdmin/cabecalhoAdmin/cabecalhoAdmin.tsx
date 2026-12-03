@@ -1,7 +1,5 @@
 import { useRouter } from "next/router";
 import styles from "./cabecalhoAdmin.module.css";
-import BotaoNotificacaoAdmin from "../../botoes/botaoNotificacaoAdmin/botaoNotificacaoAdmin";
-import BarraPesquisaAdmin from "../barraPesquisaAdmin/barraPesquisaAdmin";
 
 const CONFIG_PAGINAS: Record<string, { titulo: string; subtitulo: string }> = {
   "/painelAdmin/visaoGeral": {
@@ -17,10 +15,10 @@ const CONFIG_PAGINAS: Record<string, { titulo: string; subtitulo: string }> = {
     subtitulo: "Processamento assíncrono de pedidos, rotas, notificações e desempenho de workers",
   },
   //! AVISO: Só será utilizado se sobrar tempo para construção da página
-//   "/painelAdmin/empresas": {
-//     titulo: "Empresas",
-//     subtitulo: "Gestão de clientes, planos e saúde das contas",
-//   },
+  "/painelAdmin/empresas": {
+    titulo: "Empresas",
+    subtitulo: "Gestão de clientes, planos e saúde das contas",
+  },
 //   "/painelAdmin/infraestrutura": {
 //     titulo: "Infraestrutura",
 //     subtitulo: "Monitoramento de servidores, bancos de dados e serviços",
@@ -49,12 +47,6 @@ export default function CabecalhopainelAdmin() {
       <div className={styles.titulosCabecalho}>
         <h1 className={styles.titulo}>{titulo}</h1>
         <p className={styles.subtitulo}>{subtitulo}</p>
-      </div>
-      <div className={styles.acoes}>
-        <div className={styles.pesquisa}>
-          <BarraPesquisaAdmin />
-        </div>
-        <BotaoNotificacaoAdmin />
       </div>
     </header>
   );
