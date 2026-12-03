@@ -1,0 +1,168 @@
+.itemLista {
+  list-style: none;
+  min-width: 0;
+  border-bottom: 1px solid #075052;
+}
+
+.itemLista:last-child {
+  border-bottom: none;
+}
+
+.linha {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(180px, 2.2fr) 0.8fr 1fr 1fr minmax(120px, 1.4fr) 0.6fr;
+  align-items: center;
+  gap: var(--espacamento-sm);
+  padding: var(--espacamento-sm) var(--espacamento-xs);
+  border-radius: var(--raio-pequeno);
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+  box-sizing: border-box;
+}
+
+.colunaEmpresa {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-sm);
+  min-width: 0;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-verde-destaque);
+  color: var(--cor-primaria-verde-escuro);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto);
+  font-weight: var(--peso-regular);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatarDestaque {
+  background-color: var(--cor-verde-destaque);
+  color: var(--cor-texto-branco);
+}
+
+.dadosPrincipais {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-xs);
+  min-width: 0;
+}
+
+.dadosPrincipais h4 {
+  margin: 0;
+  line-height: 1.2;
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto);
+  font-weight: var(--peso-light);
+  color: var(--cor-texto-branco);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.colunaPlano,
+.colunaRequisicoes,
+.colunaPedidos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.colunaPlano p,
+.colunaRequisicoes p,
+.colunaPedidos p{
+   font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto);
+  font-weight: var(--peso-light);
+  color: var(--cor-texto-branco);
+}
+
+.colunaUsoPlano {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.progresso {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  max-width: 140px;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.progresso::-webkit-progress-bar {
+  background-color: transparent;
+  border-radius: 999px;
+}
+
+.progresso::-webkit-progress-value {
+  background-color: var(--cor-status, #03BFB5);
+  border-radius: 999px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.progresso::-moz-progress-bar {
+  background-color: var(--cor-status, #03BFB5);
+  border-radius: 999px;
+}
+
+.colunaStatus {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+}
+
+.colunaStatus .icone {
+  font-size: 1.35rem;
+  color: #03BFB5;
+}
+
+@media (max-width: 640px) {
+  .linha {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "entregador status acao"
+      "entregador nota acao";
+    align-items: center;
+    gap: 0.25rem var(--espacamento-sm);
+    padding: var(--espacamento-sm) 0.25rem;
+  }
+
+  .colunaEmpresa {
+    grid-area: entregador;
+  }
+
+  .colunaPlano {
+    grid-area: status;
+    justify-content: flex-end;
+    align-self: end;
+  }
+
+  .colunaPedidos,
+  .colunaRequisicoes,
+  .colunaUsoPlano {
+    display: none;
+  }
+
+  .colunaStatus {
+    grid-area: nota;
+    justify-content: flex-end;
+    align-self: start;
+    font-size: var(--tamanho-texto-auxiliar);
+    color: var(--cor-texto-secundario);
+  }
+}   

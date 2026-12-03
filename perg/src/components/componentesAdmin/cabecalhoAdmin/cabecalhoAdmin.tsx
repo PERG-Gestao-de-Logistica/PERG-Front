@@ -1,7 +1,6 @@
 import { useRouter } from "next/router";
 import styles from "./cabecalhoAdmin.module.css";
 
-
 const CONFIG_PAGINAS: Record<string, { titulo: string; subtitulo: string }> = {
   "/painelAdmin/visaoGeral": {
     titulo: "Visão Geral",
@@ -15,7 +14,7 @@ const CONFIG_PAGINAS: Record<string, { titulo: string; subtitulo: string }> = {
     titulo: "Processamento",
     subtitulo: "Processamento assíncrono de pedidos, rotas, notificações e desempenho de workers",
   },
-  // ! AVISO: Só será utilizado se sobrar tempo para construção da página
+  //! AVISO: Só será utilizado se sobrar tempo para construção da página
   "/painelAdmin/empresas": {
     titulo: "Empresas",
     subtitulo: "Gestão de clientes, planos e saúde das contas",
