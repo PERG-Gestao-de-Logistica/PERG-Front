@@ -5,6 +5,9 @@ import Header from "@/components/header";
 import Button from "@/components/botao";
 import Footer from "@/components/footer";
 import styles from "./home.module.css";
+import { EMAIL_COMERCIAL } from "@/constants/planos";
+
+const CADASTRO = "/onboarding/cadastroConta";
 export default function Home() {
   return (
     <main className={styles.page}>
@@ -29,10 +32,10 @@ export default function Home() {
             </p>
             {/* Botões de apresentação */}
             <div className={styles.botoesHome}>
-              <Button variant="principal">
+              <Button variant="principal" href="#solucoes">
                 Conheça Nossas Soluções
               </Button>
-              <Button variant="texto">
+              <Button variant="texto" href="#planos">
                 Quero assinar agora
               </Button>
             </div>
@@ -205,7 +208,7 @@ export default function Home() {
       {/* ========================================== */}
       {/* QUINTA SEÇÃO - TRÊS FRENTES DO PERG */}
       {/* ========================================== */}
-      <div className={styles.quintoContainer}>
+      <div className={styles.quintoContainer} id="solucoes">
         <section className={styles.conteudoQuintoContainer}>
           {/* TÍTULOS DA SEÇÃO */}
           <div className={styles.textoInicial}>
@@ -251,7 +254,7 @@ export default function Home() {
                 </div>
               </div>
               {/* Botão da operação */}
-              <Button variant="principal">
+              <Button variant="principal" href="/login">
                 Ver Portal →
               </Button>
             </div>
@@ -321,7 +324,7 @@ export default function Home() {
                 </div>
               </div>
               {/* Botão do cliente */}
-              <Button variant="principal">
+              <Button variant="principal" href="/rastreio">
                 Abrir no Navegador →
               </Button>
             </div>
@@ -390,7 +393,7 @@ export default function Home() {
             </div>
         </section>
       </div>
-       <div className={styles.quintoContainer}>
+       <div className={styles.quintoContainer} id="planos">
         <section className={styles.conteudoQuintoContainer}>
           {/* TÍTULOS DA SEÇÃO */}
           <div className={styles.textoInicial}>
@@ -428,11 +431,11 @@ export default function Home() {
                 </div>
               </div>
               <h2 className={styles.tituloPrincipal}>
-                Standart
+                Standard
               </h2>
              
               <p className={styles.subtituloVerdeEscuro}>
-                Ideal para empresas que estão començando e precisam
+                Ideal para empresas que estão começando e precisam
                  centralizar seus pedidos, rotas e entregas em um só lugar.
               </p>
                <p className={`${styles.subtituloVerdeEscuro} ${styles.setimaSecao}`}>
@@ -458,6 +461,10 @@ export default function Home() {
                   <p className={styles.textoCard}>Rastreamento para clientes</p>
                 </div>
               </div>
+              {/* Leva ao cadastro com o plano já marcado na última etapa */}
+              <Button variant="principal" href={`${CADASTRO}?plano=standard`}>
+                Assinar o Standard →
+              </Button>
             </div>
               {/* CARD 2 - PROFESSIONAL */}
                  <div className={styles.card}>
@@ -511,6 +518,9 @@ export default function Home() {
                   <p className={styles.textoCard}>Rastreamento para clientes</p>
                 </div>
               </div>
+              <Button variant="principal" href={`${CADASTRO}?plano=professional`}>
+                Assinar o Professional →
+              </Button>
             </div>
 
                   {/* CARD 3 - ENTERPRISE */}
@@ -562,8 +572,14 @@ export default function Home() {
                   <p className={styles.textoCard}>Suporte prioritário</p>
                 </div>
               </div>
+              <Button variant="principal" href={`mailto:${EMAIL_COMERCIAL}?subject=${encodeURIComponent("Plano Enterprise do Perg")}`}>
+                Falar com vendas →
+              </Button>
             </div>
           </div>
+          <p className={styles.textoDemo}>
+            Quer conhecer antes? <a href={`${CADASTRO}?plano=demo`}>Crie uma conta Demo</a>, grátis e sem limite.
+          </p>
         </section>
       </div>
 
@@ -681,8 +697,8 @@ export default function Home() {
             <br />
             em minutos. 
         </p>
-           <Button variant="verde-destaque">
-                Conheça Nossas Soluções
+           <Button variant="verde-destaque" href={CADASTRO}>
+                Criar minha conta
               </Button>
        </div>
   </section>
@@ -691,4 +707,4 @@ export default function Home() {
 <Footer />
 </main>
   );
-}
+}

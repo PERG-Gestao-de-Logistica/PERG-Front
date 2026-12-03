@@ -1,4 +1,9 @@
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
   border: 0;
   cursor: pointer;
   font-family: var(--fonte-titulo);

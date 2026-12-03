@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import BotaoGoogleLogin from "@/components/botaoGoogleLogin";
+import { backofficeAuthService } from "@/services/backofficeAuthService";
 
 const opcoesAcesso = [
   { nome: "Entrar", rota: "/login" },
@@ -21,6 +22,8 @@ export default function Login() {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  // Marcado: entra no painel admin do Perg (backoffice) em vez do painel da loja
+  const [souAdmin, setSouAdmin] = useState(false);
   const senhaRedefinida = router.query.senhaRedefinida === "1";
 
   async function entrarGoogle(idToken: string) {
@@ -41,6 +44,11 @@ export default function Login() {
     setErro("");
     setEnviando(true);
     try {
+      if (souAdmin) {
+        await backofficeAuthService.entrar(email, senha);
+        router.push("/painelAdmin/visaoGeral");
+        return;
+      }
       await entrar(email, senha);
       router.push("/painelEmpresa/visaoGeral");
     } catch (e) {
@@ -178,6 +186,19 @@ export default function Login() {
                 Esqueci minha senha
               </Link>
             </div>
+
+            {/* Equipe do Perg: entra no painel admin (backoffice), não no painel da loja */}
+            <label htmlFor="souAdmin" className={`${styles.rotuloCheckbox} ${styles.opcaoAdmin}`}>
+              <input
+                id="souAdmin"
+                name="souAdmin"
+                type="checkbox"
+                className={styles.checkbox}
+                checked={souAdmin}
+                onChange={(e) => setSouAdmin(e.target.checked)}
+              />
+              <span>Sou administrador do Perg</span>
+            </label>
 
             {senhaRedefinida && !erro && (
               <p role="status" style={{ color: "var(--cor-sucesso)", fontSize: 14, margin: 0 }}>

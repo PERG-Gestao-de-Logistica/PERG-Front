@@ -270,6 +270,14 @@
   flex-shrink: 0;
 }
 
+/* "Sou administrador do Perg": menos destaque que as opções da loja */
+.opcaoAdmin {
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-regular);
+  font-family: var(--fonte-texto);
+  color: var(--cor-texto-secundario);
+}
+
 .esqueciSenha {
   font-size: var(--tamanho-texto);
   font-weight: var(--peso-semi-negrito);

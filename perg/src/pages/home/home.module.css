@@ -361,9 +361,25 @@
   line-height: 1.3;
 }
 
-.page .card > button {
+.page .card > button,
+.page .card > a {
   margin-top: auto;
   margin-bottom: 12px;
+}
+
+/* Link para a conta Demo, embaixo dos planos */
+.page .textoDemo {
+  margin: var(--espacamento-md) 0 0;
+  text-align: center;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.page .textoDemo a {
+  font-weight: var(--peso-semi-negrito);
+  color: var(--cor-secundaria-verde);
+  text-decoration: underline;
 }
 
 /* ---------- Sexta seção: diferenciais ---------- */
