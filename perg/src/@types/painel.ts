@@ -27,8 +27,9 @@ export interface ResumoPainel {
   primeirosPassos: {
     contaCriada: boolean;
     pontoColetaCadastrado: boolean;
-    entregadorFavorito: boolean;
     pedidoCriado: boolean;
+    // Já roteirizou ao menos uma vez
+    rotaCriada: boolean;
   };
   pedidosHoje: number;
   rotasAtivas: number;

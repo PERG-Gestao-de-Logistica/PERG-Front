@@ -73,12 +73,13 @@ export default function VisaoGeralEmpresa() {
     };
   }, []);
 
+  // Cada passo que falta leva direto para a tela onde ele é feito
   const passos = resumo
     ? [
-        { feito: resumo.primeirosPassos.contaCriada, texto: "Criar conta", Icone: TbCircleNumber1 },
-        { feito: resumo.primeirosPassos.pontoColetaCadastrado, texto: "Cadastrar ponto de coleta", Icone: TbCircleNumber2 },
-        { feito: resumo.primeirosPassos.entregadorFavorito, texto: "Convidar o primeiro motorista", Icone: TbCircleNumber3 },
-        { feito: resumo.primeirosPassos.pedidoCriado, texto: "Importar pedidos", Icone: TbCircleNumber4 },
+        { feito: resumo.primeirosPassos.contaCriada, texto: "Criar conta", Icone: TbCircleNumber1, href: null },
+        { feito: resumo.primeirosPassos.pontoColetaCadastrado, texto: "Cadastrar ponto de coleta", Icone: TbCircleNumber2, href: "/painelEmpresa/configuracao/origens" },
+        { feito: resumo.primeirosPassos.pedidoCriado, texto: "Criar ou importar pedidos", Icone: TbCircleNumber3, href: "/painelEmpresa/pedidos" },
+        { feito: resumo.primeirosPassos.rotaCriada, texto: "Roteirizar os primeiros pedidos", Icone: TbCircleNumber4, href: "/painelEmpresa/roteirizacao" },
       ]
     : [];
   const feitos = passos.filter((p) => p.feito).length;
@@ -147,10 +148,17 @@ export default function VisaoGeralEmpresa() {
             Falta pouco para a sua primeira rota
           </h2>
           <ul className={styles.lista}>
-            {passos.map(({ feito, texto, Icone }) => (
-              <li key={texto} style={feito ? { opacity: 0.6, textDecoration: "line-through" } : undefined}>
-                {feito ? <TbCircleCheck className={styles.icone} /> : <Icone className={styles.icone} />}
-                {texto}
+            {passos.map(({ feito, texto, Icone, href }) => (
+              <li key={texto} className={feito ? styles.passoFeito : undefined}>
+                {feito ? <TbCircleCheck className={styles.icone} aria-hidden="true" /> : <Icone className={styles.icone} aria-hidden="true" />}
+                {!feito && href ? (
+                  <Link href={href} className={styles.atalho}>
+                    {texto}
+                    <TbArrowRight className={styles.setaAtalho} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  texto
+                )}
               </li>
             ))}
           </ul>

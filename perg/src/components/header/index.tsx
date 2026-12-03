@@ -12,15 +12,15 @@ export default function Header() {
         />
 
         <div className={styles.actions}>
-          <Button variant="principal">
+          <Button variant="principal" href="/#planos">
             Assine Agora
           </Button>
 
-          <Button variant="texto">
+          <Button variant="texto" href="/login">
             Entrar
           </Button>
         </div>
       </div>
     </header>
   );
-}
+}
