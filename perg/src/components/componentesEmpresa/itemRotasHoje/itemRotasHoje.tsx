@@ -1,4 +1,4 @@
-import { FaMotorcycle, FaCarSide, FaTruck, FaBicycle } from "react-icons/fa";
+import { FaMotorcycle, FaCarSide, FaTruck, FaBicycle, FaShuttleVan } from "react-icons/fa";
 
 import { TbSteeringWheel } from "react-icons/tb";
 
@@ -9,7 +9,7 @@ import type { RotaHoje, StatusRota, TipoVeiculo } from "@/@types/painel";
 const VEICULO_ICONS: Record<TipoVeiculo, typeof FaMotorcycle> = {
   Moto: FaMotorcycle,
   Carro: FaCarSide,
-  Van: FaTruck,
+  Van: FaShuttleVan,
   Bike: FaBicycle,
   Caminhao: FaTruck,
 };

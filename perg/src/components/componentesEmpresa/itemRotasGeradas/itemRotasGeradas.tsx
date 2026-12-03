@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { FaMotorcycle, FaCarSide, FaTruck, FaBicycle } from "react-icons/fa";
+import { FaMotorcycle, FaCarSide, FaTruck, FaBicycle, FaShuttleVan } from "react-icons/fa";
 import { TbSteeringWheel } from "react-icons/tb";
 import type { RotaGerada } from "@/components/componentesEmpresa/mapaRoteirizacao/mapaRoteirizacao";
 import styles from "./itemRotasGeradas.module.css";
@@ -7,7 +7,7 @@ import styles from "./itemRotasGeradas.module.css";
 const VEICULO_ICONS = {
   moto: FaMotorcycle,
   carro: FaCarSide,
-  van: FaTruck,
+  van: FaShuttleVan,
   bicicleta: FaBicycle,
   caminhao: FaTruck,
 } as const;

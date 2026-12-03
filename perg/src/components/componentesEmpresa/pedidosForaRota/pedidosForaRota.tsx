@@ -9,12 +9,25 @@ interface PedidosForaRotaProps {
   onFechar: () => void;
 }
 
-// Nem todo pedido de fora é problema: agendado para outro dia, retirada e outra origem só não entram nesta rota.
-// O resto (endereço sem confirmação, janela vencida, não coube...) pede um ajuste da loja.
+// Nem todo pedido de fora é problema: agendado para outro dia, retirada, outra origem e os que não couberam
+// (faltou entregador disponível) só ficam para depois. O resto (endereço sem confirmação, janela vencida...)
+// pede um ajuste da loja.
 function tipoMotivo(motivo: string): "esperando" | "ajuste" {
   const m = motivo.toLowerCase();
-  return m.startsWith("agendado para") || m.includes("retirada") || m.includes("outra origem") ? "esperando" : "ajuste";
+  const paraDepois =
+    m.startsWith("agendado para") ||
+    m.includes("retirada") ||
+    m.includes("outra origem") ||
+    m.startsWith("não coube") ||
+    m.startsWith("passou do limite");
+  return paraDepois ? "esperando" : "ajuste";
 }
+
+// Texto do back para "não coube": com a frota de agora, quase sempre é falta de entregador disponível
+const textoMotivo = (motivo: string) =>
+  motivo.toLowerCase().startsWith("não coube")
+    ? "Não coube nas rotas de agora (faltou entregador disponível ou espaço). Roteirize de novo mais tarde."
+    : motivo;
 
 // Pedidos que a última roteirização deixou de fora, com o motivo de cada um
 export default function PedidosForaRota({ pedidos, onFechar }: PedidosForaRotaProps) {
@@ -31,7 +44,7 @@ export default function PedidosForaRota({ pedidos, onFechar }: PedidosForaRotaPr
         <span className={styles.textoResumo}>
           <TbInfoCircle className={styles.iconeResumo} aria-hidden="true" />
           {pedidos.length} {pedidos.length === 1 ? "pedido não entrou" : "pedidos não entraram"} nesta roteirização
-          {esperando.length > 0 && <span className={styles.parte}> · {esperando.length} para outro dia</span>}
+          {esperando.length > 0 && <span className={styles.parte}> · {esperando.length} para depois</span>}
           {ajuste.length > 0 && (
             <span className={`${styles.parte} ${styles.parteAjuste}`}>
               {" "}
@@ -64,7 +77,7 @@ export default function PedidosForaRota({ pedidos, onFechar }: PedidosForaRotaPr
                 </span>
                 <span className={`${styles.motivo} ${precisaAjuste ? styles.motivoAjuste : ""}`}>
                   {precisaAjuste ? <TbAlertCircle aria-hidden="true" /> : <TbCalendarTime aria-hidden="true" />}
-                  {p.motivo}
+                  {textoMotivo(p.motivo)}
                 </span>
               </Link>
             </li>

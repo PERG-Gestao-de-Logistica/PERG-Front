@@ -16,13 +16,27 @@ import { pedidosService } from "@/services/pedidosService";
 import { rotasService } from "@/services/rotasService";
 import { roteirizacoesService } from "@/services/roteirizacoesService";
 import type { TipoVeiculo } from "@/@types/painel";
-import type { ObjetivoRoteirizacao, PedidoForaDaRota, Rota } from "@/@types/rota";
+import type { EntregadorRede, ObjetivoRoteirizacao, PedidoForaDaRota, Rota } from "@/@types/rota";
 import type { ContagemPedidos } from "@/@types/pedido";
 import type { Origem } from "@/@types/origem";
 import { hojeIso, paraRotaGerada } from "@/utils/rota";
 import { veiculoAceito } from "@/utils/veiculos";
 import type { ConfiguracaoEmpresa } from "@/@types/empresa";
 import styles from "./roteirizacao.module.css";
+
+const ATUALIZAR_FROTA_MS = 60_000;
+
+// Veículos disponíveis = entregadores que receberiam a oferta agora (livres, em expediente e
+// dentro do raio da loja), agrupados pelo tipo do veículo, só dos tipos que a loja aceita.
+// É a mesma regra da oferta: assim o otimizador não monta rotas que ninguém vai poder aceitar.
+function contarDisponiveis(rede: EntregadorRede[], config: ConfiguracaoEmpresa | null) {
+  const contagem: Record<string, number> = {};
+  rede.forEach((e) => {
+    if (e.situacao !== "Disponivel" || !e.veiculoTipo || !veiculoAceito(e.veiculoTipo, config)) return;
+    contagem[e.veiculoTipo] = (contagem[e.veiculoTipo] ?? 0) + 1;
+  });
+  return contagem;
+}
 
 const MapaRoteirizacao = dynamic(
   () =>
@@ -79,6 +93,23 @@ export default function Roteirizacao() {
     []
   );
 
+  // Busca a rede de novo e devolve a contagem de agora (usada também na hora de otimizar)
+  const carregarFrota = useCallback(
+    (config: ConfiguracaoEmpresa | null) =>
+      entregadoresService
+        .listarRede()
+        .then((rede) => {
+          const contagem = contarDisponiveis(rede, config);
+          setFrota(contagem);
+          return contagem;
+        })
+        .catch(() => {
+          setFrota({});
+          return {} as Record<string, number>;
+        }),
+    []
+  );
+
   const carregarPedidos = useCallback(
     () => pedidosService.contagem().then(setContagem).catch(() => setContagem(null)),
     []
@@ -90,22 +121,23 @@ export default function Roteirizacao() {
       .then((lista) => setOrigem(lista.find((o) => o.padrao) ?? lista[0] ?? null))
       .catch(() => setOrigem(null));
 
-    // Veículos disponíveis = entregadores da rede, agrupados pelo tipo do veículo,
-    // só dos tipos que a loja aceita (Configurações > Entregadores)
-    Promise.all([entregadoresService.listarRede(), empresaService.obter().catch(() => null)])
-      .then(([rede, config]) => {
+    empresaService
+      .obter()
+      .catch(() => null)
+      .then((config) => {
         setEmpresa(config);
-        const contagem: Record<string, number> = {};
-        rede.forEach((e) => {
-          if (e.veiculoTipo && veiculoAceito(e.veiculoTipo, config)) contagem[e.veiculoTipo] = (contagem[e.veiculoTipo] ?? 0) + 1;
-        });
-        setFrota(contagem);
-      })
-      .catch(() => setFrota({}));
+        return carregarFrota(config);
+      });
 
     carregarPedidos();
     carregarRotas();
-  }, [carregarPedidos, carregarRotas]);
+  }, [carregarFrota, carregarPedidos, carregarRotas]);
+
+  // Quem está disponível muda o tempo todo: atualiza o card a cada minuto
+  useEffect(() => {
+    const intervalo = setInterval(() => carregarFrota(empresa), ATUALIZAR_FROTA_MS);
+    return () => clearInterval(intervalo);
+  }, [carregarFrota, empresa]);
 
   // Sempre mostra moto, carro, van e caminhão (mesmo com 0, como no layout); bike só se tiver
   const veiculosDisponiveis: VeiculoDisponivel[] = VEICULOS.filter(
@@ -147,15 +179,20 @@ export default function Roteirizacao() {
       });
       return;
     }
+    // Confere quem está disponível neste momento antes de montar as rotas
+    const frotaAgora = await carregarFrota(empresa);
     // A API aceita até 50 veículos por roteirização
     let restante = 50;
     const frotaEnvio = VEICULOS.map((v) => {
-      const quantidade = Math.min(frota[v.api] ?? 0, restante);
+      const quantidade = Math.min(frotaAgora[v.api] ?? 0, restante);
       restante -= quantidade;
       return { tipo: v.api, quantidade };
     }).filter((f) => f.quantidade > 0);
     if (frotaEnvio.length === 0) {
-      setMensagem({ texto: "Nenhum entregador com veículo na rede para montar as rotas.", erro: true });
+      setMensagem({
+        texto: "Nenhum entregador disponível perto da loja agora. Assim que alguém ficar online, você pode roteirizar.",
+        erro: true,
+      });
       return;
     }
 

@@ -1,0 +1,32 @@
+/* Esta etapa precisa de mais largura que as outras para os cards dos planos */
+.criarPlano {
+  max-width: 42rem;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacamento-sm);
+}
+
+.carregando,
+.aviso {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+}
+
+.aviso {
+  padding: var(--espacamento-xs) var(--espacamento-sm);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-fundo-verde-claro);
+  color: var(--cor-primaria-verde-escuro);
+  line-height: 1.4;
+}
+
+@media (max-width: 520px) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

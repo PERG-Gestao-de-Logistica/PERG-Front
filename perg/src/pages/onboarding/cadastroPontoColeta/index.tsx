@@ -4,8 +4,6 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import { IoTimeOutline } from "react-icons/io5";
 import { useOnboarding } from "@/contexts/OnboardingContext";
-import { useAuth } from "@/hooks/useAuth";
-import { autenticacaoService } from "@/services/autenticacaoService";
 import { buscarCep } from "@/services/cepService";
 
 const opcoesAcesso = [
@@ -13,7 +11,7 @@ const opcoesAcesso = [
   { nome: "Criar conta", rota: "/onboarding/cadastroConta" },
 ];
 
-const etapasCadastro = ["Conta", "Empresa", "Operação", "Coleta"];
+const etapasCadastro = ["Conta", "Empresa", "Operação", "Coleta", "Plano"];
 
 export default function CadastroPontoColeta() {
   const router = useRouter();
@@ -23,20 +21,19 @@ export default function CadastroPontoColeta() {
     "/onboarding/cadastroPontoColeta"
   ).toLowerCase();
 
-  const [cep, setCep] = useState("");
-  const [numero, setNumero] = useState("");
-  const [endereco, setEndereco] = useState("");
-  const [complemento, setComplemento] = useState("");
-  const [abreAs, setAbreAs] = useState("09:00");
-  const [fechaAs, setFechaAs] = useState("18:00");
-  const [bairro, setBairro] = useState("");
-  const [cidade, setCidade] = useState("");
-  const [uf, setUf] = useState("");
+  // Volta da etapa de plano: o que já foi preenchido continua aqui
+  const { dados, salvar } = useOnboarding();
+  const salvo = dados.coleta;
+  const [cep, setCep] = useState(salvo?.cep ?? "");
+  const [numero, setNumero] = useState(salvo?.numero ?? "");
+  const [endereco, setEndereco] = useState(salvo?.logradouro ?? "");
+  const [complemento, setComplemento] = useState(salvo?.complemento ?? "");
+  const [abreAs, setAbreAs] = useState(salvo?.abre ?? "09:00");
+  const [fechaAs, setFechaAs] = useState(salvo?.fecha ?? "18:00");
+  const [bairro, setBairro] = useState(salvo?.bairro ?? "");
+  const [cidade, setCidade] = useState(salvo?.cidade ?? "");
+  const [uf, setUf] = useState(salvo?.uf ?? "");
   const [erro, setErro] = useState("");
-  const [enviando, setEnviando] = useState(false);
-
-  const { montarCadastro, limpar } = useOnboarding();
-  const { entrar } = useAuth();
 
   // Ao sair do campo CEP, completa o endereço pelo ViaCEP
   const completarPeloCep = async () => {
@@ -52,28 +49,18 @@ export default function CadastroPontoColeta() {
     setUf(achado.uf);
   };
 
-  // Etapa atual (3 = Coleta - todas as 4 barras)
+  // Etapa atual (3 = Coleta)
   const etapaAtual = 3;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // A conta é criada na próxima etapa (plano); aqui só guarda o ponto de coleta
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!uf) return setErro("Digite um CEP válido para completar cidade e UF.");
     setErro("");
-    setEnviando(true);
-    try {
-      const cadastro = montarCadastro({
-        cep, logradouro: endereco, numero, complemento, bairro, cidade, uf,
-        abre: abreAs, fecha: fechaAs,
-      });
-      await autenticacaoService.cadastrarEmpresa(cadastro);
-      await entrar(cadastro.responsavel.email, cadastro.responsavel.senha);
-      limpar();
-      router.push("/painelEmpresa/visaoGeral");
-    } catch (erroCadastro) {
-      setErro((erroCadastro as Error).message);
-    } finally {
-      setEnviando(false);
-    }
+    salvar({
+      coleta: { cep, logradouro: endereco, numero, complemento, bairro, cidade, uf, abre: abreAs, fecha: fechaAs },
+    });
+    router.push("/onboarding/cadastroPlano");
   };
 
   return (
@@ -321,8 +308,8 @@ export default function CadastroPontoColeta() {
                 Voltar
               </Link>
 
-              <button type="submit" className={styles.botaoEntrar} disabled={enviando}>
-                {enviando ? "Criando conta..." : "Criar conta e entrar"}
+              <button type="submit" className={styles.botaoEntrar}>
+                Continuar
               </button>
             </div>
           </form>

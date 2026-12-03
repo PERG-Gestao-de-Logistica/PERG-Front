@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./cadastroConta.module.css";
 import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { useRouter } from "next/router";
@@ -10,7 +10,7 @@ const opcoesAcesso = [
   { nome: "Criar conta", rota: "/onboarding/cadastroConta" },
 ];
 
-const etapasCadastro = ["Conta", "Empresa", "Operação", "Coleta"];
+const etapasCadastro = ["Conta", "Empresa", "Operação", "Coleta", "Plano"];
 
 export default function CadastroConta() {
   const router = useRouter();
@@ -24,6 +24,13 @@ export default function CadastroConta() {
   const [senha, setSenha] = useState(dados.conta?.senha ?? "");
   const [aceitouTermos, setAceitouTermos] = useState(dados.conta?.aceitouTermos ?? false);
   const [erro, setErro] = useState("");
+
+  // Botão de um plano na landing: /onboarding/cadastroConta?plano=standard já deixa o plano marcado no fim
+  useEffect(() => {
+    const { plano } = router.query;
+    if (typeof plano === "string" && plano) salvar({ plano });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.query.plano]);
 
   function continuar(evento: React.FormEvent) {
     evento.preventDefault();
