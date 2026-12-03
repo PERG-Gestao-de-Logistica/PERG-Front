@@ -1,5 +1,7 @@
 
-import { indicesExemplos } from "@/mocks/trafegoAPI";
+import { useEffect, useState } from "react";
+import { api } from "@/services/api";
+import type { TrafegoApiResponse } from "@/types/trafegoAPI";
 import styles from "./trafegoAPI.module.css";
 
 import {
@@ -16,53 +18,154 @@ import {
   YAxis,
 } from "recharts";
 
-const dadosEndpoints = [
-  { id: 1, endpoint: "GET /api/pedidos", requisicoes: "842.320", p95: "120 ms" },
-  { id: 2, endpoint: "POST /api/pedidos", requisicoes: "412.860", p95: "184 ms" },
-  { id: 3, endpoint: "GET /api/entregas", requisicoes: "302.190", p95: "96 ms" },
-  { id: 4, endpoint: "GET /api/rotas", requisicoes: "188.360", p95: "210 ms" },
-  { id: 5, endpoint: "PATCH /api/pedidos/:id", requisicoes: "120.540", p95: "275 ms" },
-  { id: 6, endpoint: "GET /api/empresas", requisicoes: "98.110", p95: "88 ms" },
-  { id: 7, endpoint: "GET /api/pedidos", requisicoes: "842.320", p95: "120 ms" },
-  { id: 8, endpoint: "POST /api/pedidos", requisicoes: "412.860", p95: "184 ms" },
-  { id: 9, endpoint: "GET /api/entregas", requisicoes: "302.190", p95: "96 ms" },
-  { id: 10, endpoint: "GET /api/rotas", requisicoes: "188.360", p95: "210 ms" },
-  { id: 11, endpoint: "PATCH /api/pedidos/:id", requisicoes: "120.540", p95: "275 ms" },
-  { id: 12, endpoint: "GET /api/empresas", requisicoes: "98.110", p95: "88 ms" },
-];
+function formatarNumero(valor: number) {
+  return valor.toLocaleString("pt-BR");
+}
+
+function formatarPercentual(valor: number) {
+  return `${valor.toLocaleString("pt-BR", {
+    maximumFractionDigits: 1,
+  })}%`;
+}
+
+function classeMetodoEndpoint(metodo: string) {
+  switch (metodo.toUpperCase()) {
+    case "GET": return styles.metodoGet;
+    case "POST": return styles.metodoPost;
+    case "PUT": return styles.metodoPut;
+    case "PATCH": return styles.metodoPatch;
+    case "DELETE": return styles.metodoDelete;
+    default: return styles.metodoOutro;
+  }
+}
+
+function formatarLatencia(valor: number | null) {
+  return valor === null ? "—" : `${formatarNumero(valor)} ms`;
+}
+
+function formatarLatenciaEndpoint(valor: number | null) {
+  if (valor === null) return "—";
+  if (valor >= 1000) {
+    return `${(valor / 1000).toLocaleString("pt-BR", {
+      maximumFractionDigits: 3,
+    })}\u00a0s`;
+  }
+  return `${formatarNumero(valor)}\u00a0ms`;
+}
+
+function formatarHorario(valor: string | number) {
+  const data = new Date(valor);
+  if (Number.isNaN(data.getTime())) return String(valor);
+  return data.toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 export default function TrafegoAPI() {
-  // ==========================================
-  // DADOS DOS GRÁFICOS
-  // ==========================================
+  const [dados, setDados] = useState<TrafegoApiResponse | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+  const [tentativa, setTentativa] = useState(0);
 
-  const dadosGrafico = [
-    { horario: "15:00", requisicoes: 45, latencia: 38 },
-    { horario: "15:05", requisicoes: 58, latencia: 42 },
-    { horario: "15:10", requisicoes: 51, latencia: 35 },
-    { horario: "15:15", requisicoes: 64, latencia: 44 },
-    { horario: "15:20", requisicoes: 55, latencia: 40 },
-    { horario: "15:25", requisicoes: 68, latencia: 48 },
-    { horario: "15:30", requisicoes: 72, latencia: 46 },
-    { horario: "15:35", requisicoes: 60, latencia: 39 },
-    { horario: "15:40", requisicoes: 75, latencia: 52 },
-    { horario: "15:45", requisicoes: 69, latencia: 43 },
-    { horario: "15:50", requisicoes: 82, latencia: 56 },
-    { horario: "15:55", requisicoes: 64, latencia: 44 },
-    { horario: "15:25", requisicoes: 68, latencia: 48 },
-    { horario: "15:30", requisicoes: 72, latencia: 46 },
-    { horario: "15:35", requisicoes: 60, latencia: 39 },
-    { horario: "15:40", requisicoes: 75, latencia: 52 },
-    { horario: "15:45", requisicoes: 69, latencia: 43 },
-    { horario: "15:50", requisicoes: 82, latencia: 56 },
-    { horario: "15:55", requisicoes: 64, latencia: 44 },
+  useEffect(() => {
+    let cancelado = false;
+
+    async function carregarTrafego() {
+      setCarregando(true);
+      setErro(null);
+
+      try {
+        const resposta = await api.get<TrafegoApiResponse>(
+          "/api/backoffice/trafego"
+        );
+        if (!cancelado) setDados(resposta);
+      } catch (falha) {
+        if (!cancelado) {
+          setDados(null);
+          setErro(
+            falha instanceof Error
+              ? falha.message
+              : "Não foi possível carregar os dados de tráfego."
+          );
+        }
+      } finally {
+        if (!cancelado) setCarregando(false);
+      }
+    }
+
+    void carregarTrafego();
+    return () => {
+      cancelado = true;
+    };
+  }, [tentativa]);
+
+  const indicadores = [
+    {
+      id: "total-requisicoes",
+      titulo: "Total de Requisições",
+      valor: dados
+        ? formatarNumero(dados.indicadores.totalRequisicoes)
+        : "—",
+      classe: "",
+    },
+    {
+      id: "rps-pico",
+      titulo: "RPS (pico)",
+      valor: dados ? formatarNumero(dados.indicadores.rpsPico) : "—",
+      classe: "",
+    },
+    {
+      id: "latencia-p95",
+      titulo: "Latência P95",
+      valor: dados
+        ? formatarLatencia(dados.indicadores.latenciaP95Ms)
+        : "—",
+      classe: styles.latencia,
+    },
+    {
+      id: "taxa-erro-5xx",
+      titulo: "Taxa de Erro 5xx",
+      valor: dados
+        ? formatarPercentual(dados.indicadores.taxaErro5xx)
+        : "—",
+      classe: styles.erro,
+    },
   ];
 
-  const dadosErros = [
-    { nome: "2xx - sucesso", valor: 90, cor: "#03bfb5" },
-    { nome: "4xx - cliente", valor: 7, cor: "#ffa43d" },
-    { nome: "5xx - servidor", valor: 3, cor: "#fd6554" },
-  ];
+  const dadosGrafico = dados?.serie ?? [];
+  const totalDistribuicao = dados
+    ? dados.distribuicao.sucesso2xx +
+      dados.distribuicao.cliente4xx +
+      dados.distribuicao.servidor5xx
+    : 0;
+  const dadosErros = dados
+    ? [
+        {
+          nome: "2xx - sucesso",
+          valor: dados.distribuicao.sucesso2xx,
+          cor: "#03bfb5",
+        },
+        {
+          nome: "4xx - cliente",
+          valor: dados.distribuicao.cliente4xx,
+          cor: "#ffa43d",
+        },
+        {
+          nome: "5xx - servidor",
+          valor: dados.distribuicao.servidor5xx,
+          cor: "#fd6554",
+        },
+      ].map((item) => ({
+        ...item,
+        percentual:
+          totalDistribuicao > 0
+            ? (item.valor / totalDistribuicao) * 100
+            : 0,
+      }))
+    : [];
+  const dadosErrosGrafico = dadosErros.filter((item) => item.valor > 0);
+  const dadosEndpoints = dados?.endpoints ?? [];
 
   // ==========================================
   // COMPONENTE
@@ -70,6 +173,22 @@ export default function TrafegoAPI() {
 
   return (
     <main className={styles.paginaTrafego}>
+      {carregando && (
+        <p className={styles.mensagemEstado} role="status">
+          Carregando dados de tráfego...
+        </p>
+      )}
+      {erro && (
+        <div className={styles.erroApi} role="alert">
+          <span>{erro}</span>
+          <button
+            onClick={() => setTentativa((atual) => atual + 1)}
+            type="button"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
 
       {/* ======================================
           INDICADORES DE TRÁFEGO
@@ -79,25 +198,19 @@ export default function TrafegoAPI() {
         className={styles.indices}
         aria-label="Indicadores de tráfego"
       >
-        {indicesExemplos.map((indice) => (
+        {indicadores.map((indice) => (
           <article
             className={styles.indicador}
             key={indice.id}
           >
             <span className={styles.indicadorTitulo}>
-              {indice.titulo_indices}
+              {indice.titulo}
             </span>
 
             <strong
-              className={`${styles.indicadorNumero} ${
-                indice.titulo_indices === "Latência P95"
-                  ? styles.latencia
-                  : indice.titulo_indices === "Taxa de Erro 5xx"
-                    ? styles.erro
-                    : ""
-              }`}
+              className={`${styles.indicadorNumero} ${indice.classe}`}
             >
-              {indice.numero_dados}
+              {indice.valor}
             </strong>
           </article>
         ))}
@@ -121,9 +234,22 @@ export default function TrafegoAPI() {
           {/* GRÁFICO DE REQUISIÇÕES E LATÊNCIA */}
 
           <article className={styles.grafico}>
-            <h2>Requisições e Latência</h2>
+            <h2>Requisições e Latência P95</h2>
 
             <div className={styles.graficoVisual}>
+              {carregando ? (
+                <p className={styles.mensagemEstado}>
+                  Carregando gráfico...
+                </p>
+              ) : !dados ? (
+                <p className={styles.mensagemEstado}>
+                  Dados do gráfico indisponíveis.
+                </p>
+              ) : dadosGrafico.length === 0 ? (
+                <p className={styles.mensagemEstado}>
+                  Sem dados no período.
+                </p>
+              ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={dadosGrafico}
@@ -183,6 +309,7 @@ export default function TrafegoAPI() {
 
                   <XAxis
                     dataKey="horario"
+                    tickFormatter={formatarHorario}
                     angle={-45}
                     textAnchor="end"
                     height={55}
@@ -197,8 +324,20 @@ export default function TrafegoAPI() {
                   />
 
                   <YAxis
-                    domain={[0, 100]}
-                    ticks={[0, 20, 40, 60, 80, 100]}
+                    yAxisId="requisicoes"
+                    domain={[0, "auto"]}
+                    tick={{
+                      fill: "#c2d0d0",
+                      fontSize: 11,
+                    }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+
+                  <YAxis
+                    yAxisId="latencia"
+                    orientation="right"
+                    domain={[0, "auto"]}
                     tick={{
                       fill: "#c2d0d0",
                       fontSize: 11,
@@ -223,7 +362,8 @@ export default function TrafegoAPI() {
                   <Area
                     type="monotone"
                     dataKey="requisicoes"
-                    name="Requisições por segundo"
+                    name="Requisições"
+                    yAxisId="requisicoes"
                     stroke="#b9d1d2"
                     strokeWidth={2}
                     fill="url(#requisicoesFill)"
@@ -232,8 +372,9 @@ export default function TrafegoAPI() {
 
                   <Area
                     type="monotone"
-                    dataKey="latencia"
+                    dataKey="latenciaP95Ms"
                     name="Latência P95 (ms)"
+                    yAxisId="latencia"
                     stroke="#078c84"
                     strokeWidth={2}
                     fill="url(#latenciaFill)"
@@ -241,6 +382,7 @@ export default function TrafegoAPI() {
                   />
                 </AreaChart>
               </ResponsiveContainer>
+              )}
             </div>
           </article>
 
@@ -254,7 +396,7 @@ export default function TrafegoAPI() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={dadosErros}
+                    data={dadosErrosGrafico}
                     dataKey="valor"
                     nameKey="nome"
                     innerRadius="58%"
@@ -262,7 +404,7 @@ export default function TrafegoAPI() {
                     paddingAngle={2}
                     stroke="none"
                   >
-                    {dadosErros.map((item) => (
+                    {dadosErrosGrafico.map((item) => (
                       <Cell
                         key={item.nome}
                         fill={item.cor}
@@ -283,7 +425,9 @@ export default function TrafegoAPI() {
                       x="50%"
                       dy="-0.35em"
                     >
-                      2,48 mi
+                      {dados
+                        ? formatarNumero(dados.indicadores.totalRequisicoes)
+                        : "—"}
                     </tspan>
 
                     <tspan
@@ -315,7 +459,7 @@ export default function TrafegoAPI() {
                   </span>
 
                   <strong>
-                    {item.valor}%
+                    {formatarPercentual(item.percentual)}
                   </strong>
                 </li>
               ))}
@@ -339,19 +483,44 @@ export default function TrafegoAPI() {
               <thead className={styles.linhaEndPoints}>
                 <tr>
                   <th scope="col">Endpoint</th>
-                  <th scope="col">Requisições</th>
+                  <th scope="col">Req.</th>
                   <th scope="col">P95</th>
                 </tr>
               </thead>
 
               <tbody>
-                {dadosEndpoints.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.endpoint}</td>
-                    <td>{item.requisicoes}</td>
-                    <td>{item.p95}</td>
-                  </tr>
-                ))}
+                {dadosEndpoints.map((item) => {
+                  const [metodo, ...caminho] = item.endpoint
+                    .trim()
+                    .split(/\s+/);
+                  const caminhoCompleto = caminho.join(" ");
+                  const caminhoExibido = caminhoCompleto.replace(
+                    /^\/api(?=\/|$)/i,
+                    ""
+                  );
+
+                  return (
+                    <tr key={item.endpoint}>
+                      <td>
+                        <div className={styles.endpointConteudo}>
+                          <span
+                            className={`${styles.metodoEndpoint} ${classeMetodoEndpoint(metodo)}`}
+                          >
+                            {metodo}
+                          </span>
+                          <span
+                            className={styles.caminhoEndpoint}
+                            title={caminhoExibido}
+                          >
+                            {caminhoExibido}
+                          </span>
+                        </div>
+                      </td>
+                      <td>{formatarNumero(item.requisicoes)}</td>
+                      <td>{formatarLatenciaEndpoint(item.latenciaP95Ms)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
