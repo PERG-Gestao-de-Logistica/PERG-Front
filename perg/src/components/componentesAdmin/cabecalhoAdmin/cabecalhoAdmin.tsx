@@ -1,7 +1,6 @@
 import { useRouter } from "next/router";
 import styles from "./cabecalhoAdmin.module.css";
-import BotaoNotificacaoAdmin from "../../botoes/botaoNotificacaoAdmin/botaoNotificacaoAdmin";
-import BarraPesquisaAdmin from "../barraPesquisaAdmin/barraPesquisaAdmin";
+
 
 const CONFIG_PAGINAS: Record<string, { titulo: string; subtitulo: string }> = {
   "/painelAdmin/visaoGeral": {
@@ -49,12 +48,6 @@ export default function CabecalhopainelAdmin() {
       <div className={styles.titulosCabecalho}>
         <h1 className={styles.titulo}>{titulo}</h1>
         <p className={styles.subtitulo}>{subtitulo}</p>
-      </div>
-      <div className={styles.acoes}>
-        <div className={styles.pesquisa}>
-          <BarraPesquisaAdmin />
-        </div>
-        <BotaoNotificacaoAdmin />
       </div>
     </header>
   );

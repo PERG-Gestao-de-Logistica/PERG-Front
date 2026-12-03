@@ -476,7 +476,18 @@ export default function TrafegoAPI() {
           className={styles.endpoints}
           aria-label="Requisições por endpoint"
         >
-          <h2>Top Endpoint Por Volume</h2>
+          <div className={styles.cabecalhoEndpoints}>
+            <h2>Top Endpoint Por Volume</h2>
+            <button
+              className={styles.botaoAtualizar}
+              type="button"
+              onClick={() => setTentativa((atual) => atual + 1)}
+              disabled={carregando}
+              aria-label="Atualizar dados de tráfego"
+            >
+              {carregando ? "Atualizando..." : "Atualizar"}
+            </button>
+          </div>
 
           <div className={styles.tabelaEndpointsContainer}>
             <table className={styles.tabelaEndpoints}>
