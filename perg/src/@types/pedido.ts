@@ -88,6 +88,8 @@ export interface PedidoDetalhe extends Omit<PedidoResumo, "numero"> {
   latitude: number | null;
   longitude: number | null;
   observacoes: string | null;
+  // Valor da mercadoria em reais, informado pela loja
+  valorDeclarado: number | null;
   tokenRastreamento: string;
   entregueEm: string | null;
   atualizadoEm: string;

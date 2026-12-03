@@ -45,6 +45,7 @@ type Formulario = {
   horaInicio: string; // HH:mm
   horaFim: string;
   pesoKg: string;
+  valorDeclarado: string;
   volumes: string;
 };
 
@@ -79,6 +80,7 @@ const paraFormulario = (p: PedidoDetalhe): Formulario => ({
   observacoes: p.observacoes ?? "",
   ...janelaParaFormulario(p.janelaInicio, p.janelaFim),
   pesoKg: String(p.pesoKg ?? 0),
+  valorDeclarado: p.valorDeclarado != null ? String(p.valorDeclarado) : "",
   volumes: String(p.volumes ?? 1),
 });
 
@@ -215,6 +217,8 @@ export default function ModalDetalhePedido({ pedidoId, onFechar, onAlterado }: M
     const peso = Number(form.pesoKg.replace(",", "."));
     const volumes = Number(form.volumes);
     if (!Number.isFinite(peso) || peso < 0) return setMensagem({ texto: "Peso inválido.", erro: true });
+    const valor = form.valorDeclarado.trim() ? Number(form.valorDeclarado.replace(",", ".")) : undefined;
+    if (valor !== undefined && (!Number.isFinite(valor) || valor < 0)) return setMensagem({ texto: "Valor declarado inválido.", erro: true });
     if (!Number.isInteger(volumes) || volumes < 1) return setMensagem({ texto: "Informe pelo menos 1 volume.", erro: true });
 
     // Mesma regra do cadastro: com janela vira agendada, sem janela é no mesmo dia (retirada continua retirada)
@@ -236,6 +240,7 @@ export default function ModalDetalhePedido({ pedidoId, onFechar, onAlterado }: M
         referencia: vazioParaUndefined(form.referencia),
         ...janela,
         pesoKg: peso,
+        valorDeclarado: valor,
         volumes,
         observacoes: vazioParaUndefined(form.observacoes),
       }),
@@ -391,6 +396,7 @@ export default function ModalDetalhePedido({ pedidoId, onFechar, onAlterado }: M
                         {campo("Peso (kg)", "pesoKg", { inputMode: "decimal" })}
                         {campo("Volumes", "volumes", { type: "number", min: 1, step: 1 })}
                       </div>
+                      {campo("Valor declarado (R$)", "valorDeclarado", { inputMode: "decimal", placeholder: "Opcional" })}
                       {campo("Observações", "observacoes")}
                     </fieldset>
                   </>
@@ -431,6 +437,12 @@ export default function ModalDetalhePedido({ pedidoId, onFechar, onAlterado }: M
                         <dd>{textoJanela(pedido.janelaInicio, pedido.janelaFim)}</dd>
                         <dt>Carga</dt>
                         <dd>{pedido.volumes} {pedido.volumes === 1 ? "volume" : "volumes"} · {formatarPeso(pedido.pesoKg)}</dd>
+                        {pedido.valorDeclarado != null && (
+                          <>
+                            <dt>Valor declarado</dt>
+                            <dd>{pedido.valorDeclarado.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</dd>
+                          </>
+                        )}
                         <dt>Origem</dt>
                         <dd>{pedido.origemNome}</dd>
                         {pedido.canal !== "Manual" && (

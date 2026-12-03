@@ -41,7 +41,7 @@ export const SEGMENTOS: { valor: SegmentoEmpresa; rotulo: string }[] = [
   { valor: "Outros", rotulo: "Outros" },
 ];
 
-// Corpo de POST /api/Empresas/cadastrar (as 4 telas do onboarding juntas)
+// Corpo de POST /api/Empresas/cadastrar (as telas do onboarding juntas)
 export interface CadastroEmpresa {
   cnpj: string;
   razaoSocial: string;
@@ -59,6 +59,8 @@ export interface CadastroEmpresa {
   usaCarro: boolean;
   usaMoto: boolean;
   usaVanCaminhao: boolean;
+  // Plano escolhido na última etapa (vazio = Demo)
+  planoId?: string;
   responsavel: {
     nome: string;
     email: string;

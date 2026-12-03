@@ -44,6 +44,8 @@ export function destino(n: Notificacao): string | null {
   const [, recurso, id] = (n.link ?? "").split("/");
   if (recurso === "pedidos" && id) return `/painelEmpresa/pedidos?pedido=${id}`;
   if (recurso === "importacoes") return "/painelEmpresa/pedidos";
+  // Cobrança da assinatura (pagamento em atraso, pagamento recebido)
+  if (recurso === "configuracoes" && id === "plano") return "/painelEmpresa/configuracao/plano";
   if (recurso === "rotas") {
     if (n.tipo === "RotaConcluida") return "/painelEmpresa/pedidos?aba=entregues"; // dá para avaliar o entregador
     if (n.tipo === "Sistema") return "/painelEmpresa/roteirizacao"; // ninguém aceitou: ofertar de novo

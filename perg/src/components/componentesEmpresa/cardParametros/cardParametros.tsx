@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FaCar, FaMotorcycle, FaTruck, FaBicycle } from "react-icons/fa";
+import { FaCar, FaMotorcycle, FaTruck, FaBicycle, FaShuttleVan } from "react-icons/fa";
 import { IoFlash } from "react-icons/io5";
 import { TbSteeringWheel } from "react-icons/tb";
 import styles from "./cardParametros.module.css";
@@ -9,7 +9,7 @@ const OPCOES_PRIORIDADE = ["Custo", "Tempo", "Km", "Veículos"] as const;
 const VEICULO_ICONS = {
   moto: FaMotorcycle,
   carro: FaCar,
-  van: FaTruck,
+  van: FaShuttleVan,
   bicicleta: FaBicycle,
   caminhao: FaTruck,
 } as const;
@@ -57,9 +57,10 @@ export default function CardParametros({
       </header>
 
       {pedidosComProblema > 0 && (
-        <Link href="/painelEmpresa/pedidos?aba=problemas" className={styles.avisoProblemas}>
-          {pedidosComProblema} {pedidosComProblema === 1 ? "pedido com problema não vai entrar" : "pedidos com problema não vão entrar"} nas rotas · Ver pedidos
-        </Link>
+        <p className={styles.avisoProblemas}>
+          {pedidosComProblema} {pedidosComProblema === 1 ? "pedido precisa" : "pedidos precisam"} de ajuste antes de entrar ·{" "}
+          <Link href="/painelEmpresa/pedidos?aba=problemas">ver</Link>
+        </p>
       )}
 
       <section className={styles.blocoParametro}>
@@ -85,7 +86,7 @@ export default function CardParametros({
       </section>
 
       <section className={styles.blocoParametro}>
-        <h4 className={styles.subtitulo}>Veículos disponíveis</h4>
+        <h4 className={styles.subtitulo}>Veículos disponíveis agora</h4>
         <ul className={styles.veiculosDisponiveis}>
           {veiculosDisponiveis.map((item) => {
             const IconeVeiculo = VEICULO_ICONS[item.tipo] ?? TbSteeringWheel;
@@ -119,4 +120,4 @@ export default function CardParametros({
       </button>
     </article>
   );
-}
+}

@@ -1,0 +1,349 @@
+/* ===== Card "Seu plano" ===== */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-md);
+  padding: var(--espacamento-lg);
+  background-color: var(--cor-superficie-branca);
+  border-radius: var(--raio-padrao);
+  box-shadow: var(--sombra-card);
+  min-width: 0;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-sm);
+}
+
+.cabecalho > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.cabecalho h2,
+.cabecalhoSecao h2 {
+  font-size: var(--tamanho-titulo-secao);
+}
+
+.iconeTitulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-fundo-verde-claro);
+  color: var(--cor-primaria-verde-escuro);
+  font-size: 1.3rem;
+}
+
+.subtitulo {
+  display: block;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+  line-height: 1.4;
+}
+
+/* Plano | uso do mês | vencimento, lado a lado */
+.resumo {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(240px, 2fr) auto;
+  align-items: center;
+  gap: var(--espacamento-lg);
+  padding: var(--espacamento-md);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-fundo-claro);
+}
+
+.blocoPlano {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.linhaNome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espacamento-xs);
+}
+
+.nomePlano {
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.precoPlano {
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+}
+
+.selo {
+  padding: 2px var(--espacamento-sm);
+  border-radius: 999px;
+  font-family: var(--fonte-texto);
+  font-size: calc(var(--tamanho-texto-auxiliar) - 0.1rem);
+  font-weight: var(--peso-semi-negrito);
+  background-color: var(--cor-fundo-verde-claro);
+  color: var(--cor-primaria-verde-escuro);
+  white-space: nowrap;
+}
+
+.seloAlerta {
+  background-color: var(--cor-superficie-branca);
+  color: var(--cor-perigo);
+}
+
+.blocoUso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.usoTexto {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacamento-sm);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+}
+
+.usoTexto strong {
+  color: var(--cor-primaria-verde-escuro);
+  white-space: nowrap;
+}
+
+.barra {
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--cor-borda);
+  overflow: hidden;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--cor-secundaria-verde);
+  transition: width 0.3s ease;
+}
+
+.barra .barraCheia {
+  background-color: var(--cor-aviso);
+}
+
+/* Plano sem limite: barra cheia em tom claro, só para manter o alinhamento */
+.barraLivre span {
+  width: 100%;
+  background-color: var(--cor-fundo-verde-claro);
+}
+
+.blocoVencimento {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-xs);
+  font-family: var(--fonte-texto);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.blocoVencimento svg {
+  font-size: 1.4rem;
+  color: var(--cor-secundaria-verde);
+  flex-shrink: 0;
+}
+
+.blocoVencimento div {
+  display: flex;
+  flex-direction: column;
+}
+
+.blocoVencimento span {
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+}
+
+.blocoVencimento strong {
+  font-size: var(--tamanho-texto);
+  white-space: nowrap;
+}
+
+.alertaUso {
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: #b8660f;
+  line-height: 1.4;
+}
+
+.alerta {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-perigo);
+  line-height: 1.4;
+}
+
+/* ===== Ações e confirmações ===== */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacamento-xs);
+}
+
+.botaoPrincipal,
+.botaoSecundario,
+.botaoPerigo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 2.4rem;
+  padding: 0 var(--espacamento-md);
+  border-radius: var(--raio-pequeno);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-negrito);
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transicao-padrao);
+}
+
+.botaoPrincipal {
+  border: none;
+  background-color: var(--cor-verde-destaque);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.botaoPrincipal:hover:not(:disabled) {
+  background-color: var(--cor-verde-hover);
+}
+
+.botaoSecundario {
+  border: var(--largura-borda) solid var(--cor-borda);
+  background-color: var(--cor-superficie-branca);
+  color: var(--cor-primaria-verde-escuro);
+}
+
+.botaoSecundario:hover:not(:disabled) {
+  border-color: var(--cor-verde-destaque);
+  background-color: var(--cor-fundo-claro);
+}
+
+.botaoPerigo {
+  border: none;
+  background-color: var(--cor-perigo);
+  color: var(--cor-texto-branco);
+}
+
+.botaoLink {
+  margin-left: auto;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-texto-secundario);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.botaoLink:hover:not(:disabled) {
+  color: var(--cor-perigo);
+}
+
+.botaoPrincipal:disabled,
+.botaoSecundario:disabled,
+.botaoPerigo:disabled,
+.botaoLink:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.confirmacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-sm);
+  padding: var(--espacamento-md);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+}
+
+.confirmacao p {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-primaria-verde-escuro);
+  line-height: 1.4;
+}
+
+/* ===== Planos disponíveis ===== */
+.secaoPlanos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-md);
+  min-width: 0;
+}
+
+.cabecalhoSecao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 4 cards na mesma linha, com a mesma altura */
+.gradePlanos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espacamento-md);
+  align-items: stretch;
+}
+
+.gradePlanos > * {
+  padding: var(--espacamento-lg) var(--espacamento-md);
+  box-shadow: var(--sombra-card);
+}
+
+/* ===== Mensagens ===== */
+.aviso {
+  align-self: flex-start;
+  background-color: var(--cor-fundo-verde-claro);
+  color: var(--cor-primaria-verde-escuro);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espacamento-xs) var(--espacamento-md);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+}
+
+.erro {
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  color: var(--cor-perigo);
+}
+
+@media (max-width: 1200px) {
+  .gradePlanos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .resumo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacamento-md);
+  }
+}
+
+@media (max-width: 560px) {
+  .gradePlanos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

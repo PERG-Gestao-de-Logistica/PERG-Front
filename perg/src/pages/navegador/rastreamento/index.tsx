@@ -1,6 +1,14 @@
-import EmConstrucao from "@/components/emConstrucao";
+import { useEffect } from "react";
+import { useRouter } from "next/router";
 
-// Tela ainda não feita: substituir este arquivo inteiro quando a tela existir
+// Endereço reservado do rastreio pelo navegador: a tela que funciona fica em /rastreio (mantém o ?token=)
 export default function Rastreamento() {
-  return <EmConstrucao titulo="Rastreamento" />;
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!router.isReady) return;
+    router.replace({ pathname: "/rastreio", query: router.query });
+  }, [router]);
+
+  return null;
 }

@@ -197,6 +197,13 @@
   color: var(--cor-primaria-verde-escuro);
 }
 
+.opcional {
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-regular);
+  color: var(--cor-texto-secundario);
+}
+
 .input {
   width: 100%;
   box-sizing: border-box;

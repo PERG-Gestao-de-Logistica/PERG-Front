@@ -10,6 +10,9 @@ export interface DadosOnboarding {
   conta?: { nome: string; email: string; telefone: string; senha: string; aceitouTermos: boolean };
   empresa?: { cnpj: string; razaoSocial: string; nomeFantasia: string; segmento: CadastroEmpresa["segmento"]; faixaPedidosDia: string };
   operacao?: { entregas: string[]; canais: string[]; veiculos: string[] };
+  coleta?: PontoColeta;
+  // Código do plano vindo da landing (?plano=standard): já aparece marcado na etapa de plano
+  plano?: string;
 }
 
 export interface PontoColeta {
@@ -28,7 +31,7 @@ interface OnboardingContextData {
   dados: DadosOnboarding;
   salvar: (parte: Partial<DadosOnboarding>) => void;
   limpar: () => void;
-  montarCadastro: (ponto: PontoColeta) => CadastroEmpresa;
+  montarCadastro: (planoId: string) => CadastroEmpresa;
 }
 
 const OnboardingContext = createContext<OnboardingContextData>({} as OnboardingContextData);
@@ -60,9 +63,9 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   };
 
   // Os ids das opções são os da tela de operação (mesmo-dia, site, moto...)
-  const montarCadastro = (ponto: PontoColeta): CadastroEmpresa => {
-    const { conta, empresa, operacao } = dados;
-    if (!conta || !empresa || !operacao) throw new Error("Volte e preencha as etapas anteriores.");
+  const montarCadastro = (planoId: string): CadastroEmpresa => {
+    const { conta, empresa, operacao, coleta: ponto } = dados;
+    if (!conta || !empresa || !operacao || !ponto) throw new Error("Volte e preencha as etapas anteriores.");
     const tem = (lista: string[], id: string) => lista.includes(id);
     return {
       cnpj: somenteDigitos(empresa.cnpj),
@@ -81,6 +84,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       usaCarro: tem(operacao.veiculos, "carro"),
       usaMoto: tem(operacao.veiculos, "moto"),
       usaVanCaminhao: tem(operacao.veiculos, "van-caminhao"),
+      planoId,
       responsavel: {
         nome: conta.nome,
         email: conta.email,

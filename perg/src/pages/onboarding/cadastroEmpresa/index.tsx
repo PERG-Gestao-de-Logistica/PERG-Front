@@ -10,7 +10,7 @@ const opcoesAcesso = [
   { nome: "Criar conta", rota: "/onboarding/cadastroConta" },
 ];
 
-const etapasCadastro = ["Conta", "Empresa", "Operação", "Coleta"];
+const etapasCadastro = ["Conta", "Empresa", "Operação", "Coleta", "Plano"];
 
 export default function CadastroEmpresa() {
   const router = useRouter();
