@@ -2,6 +2,9 @@
 
 const URL_API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 const CHAVE_TOKEN = "perg_token";
+const CHAVE_TIPO_TOKEN = "perg_tipo_token";
+
+type TipoToken = "usuario" | "backoffice";
 
 export class ErroApi extends Error {
   status: number;
@@ -14,8 +17,19 @@ export class ErroApi extends Error {
 export const token = {
   obter: (): string | null =>
     typeof window === "undefined" ? null : localStorage.getItem(CHAVE_TOKEN),
-  salvar: (valor: string) => localStorage.setItem(CHAVE_TOKEN, valor),
-  remover: () => localStorage.removeItem(CHAVE_TOKEN),
+  tipo: (): TipoToken | null => {
+    if (typeof window === "undefined") return null;
+    const tipo = localStorage.getItem(CHAVE_TIPO_TOKEN);
+    return tipo === "usuario" || tipo === "backoffice" ? tipo : null;
+  },
+  salvar: (valor: string, tipo: TipoToken = "usuario") => {
+    localStorage.setItem(CHAVE_TOKEN, valor);
+    localStorage.setItem(CHAVE_TIPO_TOKEN, tipo);
+  },
+  remover: () => {
+    localStorage.removeItem(CHAVE_TOKEN);
+    localStorage.removeItem(CHAVE_TIPO_TOKEN);
+  },
 };
 
 // Avisado pelo AuthContext para sair quando a API responder 401

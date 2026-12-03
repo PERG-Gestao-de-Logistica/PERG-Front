@@ -6,7 +6,6 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import BotaoGoogleLogin from "@/components/botaoGoogleLogin";
-import { backofficeAuthService } from "@/services/backofficeAuthService";
 
 const opcoesAcesso = [
   { nome: "Entrar", rota: "/login" },
@@ -17,13 +16,12 @@ export default function Login() {
   const router = useRouter();
   const rotaAtual = router.pathname || "/login";
   const [mostrarSenha, setMostrarSenha] = useState(false);
-  const { entrar, entrarComGoogle } = useAuth();
+  const [acessoAdministrador, setAcessoAdministrador] = useState(false);
+  const { entrar, entrarBackoffice, entrarComGoogle } = useAuth();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
-  // Marcado: entra no painel admin do Perg (backoffice) em vez do painel da loja
-  const [souAdmin, setSouAdmin] = useState(false);
   const senhaRedefinida = router.query.senhaRedefinida === "1";
 
   async function entrarGoogle(idToken: string) {
@@ -44,13 +42,13 @@ export default function Login() {
     setErro("");
     setEnviando(true);
     try {
-      if (souAdmin) {
-        await backofficeAuthService.entrar(email, senha);
+      if (acessoAdministrador) {
+        await entrarBackoffice(email, senha);
         router.push("/painelAdmin/visaoGeral");
-        return;
+      } else {
+        await entrar(email, senha);
+        router.push("/painelEmpresa/visaoGeral");
       }
-      await entrar(email, senha);
-      router.push("/painelEmpresa/visaoGeral");
     } catch (e) {
       setErro((e as Error).message);
     } finally {
@@ -84,43 +82,53 @@ export default function Login() {
             <h1 id="titulo-login" className={styles.titulo}>
               Bem-vindo de volta
             </h1>
-            <p className={styles.subtitulo}>Acesse o painel da sua operação.</p>
+            <p className={styles.subtitulo}>
+              {acessoAdministrador
+                ? "Acesse o painel administrativo."
+                : "Acesse o painel da sua operação."}
+            </p>
           </header>
 
-          <nav
-            className={styles.navegacao}
-            aria-label="Alternar modo de acesso"
-          >
-            {opcoesAcesso.map((opcao) => {
-              const ativo = rotaAtual === opcao.rota;
+          {!acessoAdministrador && (
+            <nav
+              className={styles.navegacao}
+              aria-label="Alternar modo de acesso"
+            >
+              {opcoesAcesso.map((opcao) => {
+                const ativo = rotaAtual === opcao.rota;
 
-              return (
-                <Link
-                  key={opcao.rota}
-                  href={opcao.rota}
-                  className={`${styles.botaoNavegacao} ${
-                    ativo ? styles.botaoNavegacaoAtivo : ""
-                  }`}
-                  aria-current={ativo ? "page" : undefined}
-                >
-                  {opcao.nome}
-                </Link>
-              );
-            })}
-          </nav>
+                return (
+                  <Link
+                    key={opcao.rota}
+                    href={opcao.rota}
+                    className={`${styles.botaoNavegacao} ${
+                      ativo ? styles.botaoNavegacaoAtivo : ""
+                    }`}
+                    aria-current={ativo ? "page" : undefined}
+                  >
+                    {opcao.nome}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
 
-          <div className={styles.autenticacao}>
-            <BotaoGoogleLogin aoReceberToken={entrarGoogle} aoFalhar={setErro}>
-              <button type="button" className={styles.botaoGoogle} tabIndex={-1}>
-                <FcGoogle className={styles.iconeGoogle} />
-                <span>Entrar com Google</span>
-              </button>
-            </BotaoGoogleLogin>
-          </div>
+          {!acessoAdministrador && (
+            <div className={styles.autenticacao}>
+              <BotaoGoogleLogin aoReceberToken={entrarGoogle} aoFalhar={setErro}>
+                <button type="button" className={styles.botaoGoogle} tabIndex={-1}>
+                  <FcGoogle className={styles.iconeGoogle} />
+                  <span>Entrar com Google</span>
+                </button>
+              </BotaoGoogleLogin>
+            </div>
+          )}
 
-          <div className={styles.divisor} role="separator">
-            <span className={styles.divisorTexto}>ou com e-mail</span>
-          </div>
+          {!acessoAdministrador && (
+            <div className={styles.divisor} role="separator">
+              <span className={styles.divisorTexto}>ou com e-mail</span>
+            </div>
+          )}
 
           {/* Formulário de Credenciais */}
           <form className={styles.formulario} onSubmit={enviar}>
@@ -172,34 +180,36 @@ export default function Login() {
 
             <div className={styles.opcoesFormulario}>
               <div className={styles.grupoCheckbox}>
-              <label htmlFor="lembrar" className={styles.rotuloCheckbox}>
-                <input
-                  id="lembrar"
-                  name="lembrar"
-                  type="checkbox"
-                  defaultChecked
-                  className={styles.checkbox}
-                />
-                <span>Lembrar de mim</span>
-              </label>
+                <label htmlFor="lembrar" className={styles.rotuloCheckbox}>
+                  <input
+                    id="lembrar"
+                    name="lembrar"
+                    type="checkbox"
+                    defaultChecked
+                    className={styles.checkbox}
+                  />
+                  <span>Lembrar de mim</span>
+                </label>
 
-              {/* Equipe do Perg: entra no painel admin (backoffice), não no painel da loja */}
-              <label htmlFor="souAdmin" className={styles.rotuloCheckbox}>
-                <input
-                  id="souAdmin"
-                  name="souAdmin"
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={souAdmin}
-                  onChange={(e) => setSouAdmin(e.target.checked)}
-                />
-                <span>Sou administrador</span>
-              </label>
+                {/* Equipe do Perg: entra no painel admin (backoffice), não no painel da loja */}
+                <label htmlFor="acesso-administrador" className={styles.rotuloCheckbox}>
+                  <input
+                    id="acesso-administrador"
+                    name="acesso-administrador"
+                    type="checkbox"
+                    checked={acessoAdministrador}
+                    onChange={(evento) => setAcessoAdministrador(evento.target.checked)}
+                    className={styles.checkbox}
+                  />
+                  <span>Sou administrador</span>
+                </label>
               </div>
 
-              <Link href="/recuperar-senha" className={styles.esqueciSenha}>
-                Esqueci minha senha
-              </Link>
+              {!acessoAdministrador && (
+                <Link href="/recuperar-senha" className={styles.esqueciSenha}>
+                  Esqueci minha senha
+                </Link>
+              )}
             </div>
 
             {senhaRedefinida && !erro && (
