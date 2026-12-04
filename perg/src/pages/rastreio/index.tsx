@@ -1,7 +1,7 @@
 
 import { useRouter } from "next/router";
-import Footer from "@/components/footer";
-import HeaderRastreio from "@/components/headerRastreio";
+import Footer from "@/components/componentesNavegador/footer/footer";
+import HeaderRastreio from "@/components/componentesNavegador/headerRastreio/headerRastreio";
 import styles from "./rastreio.module.css";
 
 export default function Rastreio() {

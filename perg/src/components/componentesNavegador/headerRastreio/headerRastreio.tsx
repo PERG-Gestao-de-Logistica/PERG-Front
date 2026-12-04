@@ -1,7 +1,8 @@
 import Button from "@/components/botao";
-import styles from "./header.module.css";
+import styles from "./headerRastreio.module.css";
+import Link from "next/link";
 
-export default function Header() {
+export default function HeaderRastreio() {
   return (
     <header className={styles.header}>
       <div className={styles.container}>
@@ -12,13 +13,9 @@ export default function Header() {
         />
 
         <div className={styles.actions}>
-          <Button variant="principal">
-            Assine Agora
-          </Button>
-
-          <Button variant="texto">
-            Entrar
-          </Button>
+          <Link href="/navegador/acompanharEntrega">
+            <Button variant="texto">Acompanhe sua entrega</Button>
+          </Link>
         </div>
       </div>
     </header>

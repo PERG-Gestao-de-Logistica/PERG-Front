@@ -1,52 +1,51 @@
 import styles from "./itemEmpresa.module.css";
 import { FaRegCheckCircle } from "react-icons/fa";
 import { PiWarningCircle } from "react-icons/pi";
+import type { Empresa, StatusTipo } from "@/@types/empresa";
+import { iniciais } from "@/utils/painel";
+import { CSSProperties } from "react";
 
-export const STATUS_CORES = {
+export const STATUS_CORES: Record<StatusTipo, string> = {
   normal: "#03BFB5",
   atencao: "#BF8D03",
   alerta: "#820C0C",
-} as const;
+};
 
+const formatadorNumero = new Intl.NumberFormat("pt-BR");
+const formatarNumero = (n: number | null) => (n == null ? "—" : formatadorNumero.format(n));
 
-const getStatus = (uso: number): StatusTipo => {
-    if (uso >= 95) return "alerta";
-    if (uso >= 80) return "atencao";
-    return "normal";
-  };
+export default function ItemEmpresa({ empresa }: { empresa: Empresa }) {
+  const cor = STATUS_CORES[empresa.status];
+  const Icone = empresa.status === "normal" ? FaRegCheckCircle : PiWarningCircle;
 
-  type StatusTipo = keyof typeof STATUS_CORES;
-
-
-//TODO: implementar lógica de mudar cor dos icones conforme validacao do plano
-export default function ItemEmpresa() {
   return (
-    <li className={styles.itemLista}>
+    <li className={styles.itemLista} style={{ "--cor-status": cor } as CSSProperties}>
       <section className={styles.linha}>
         <section className={styles.colunaEmpresa}>
-          <span className={styles.avatar}>JJ</span>
+          <span className={styles.avatar}>{iniciais(empresa.nome)}</span>
           <div className={styles.dadosPrincipais}>
-            <h4>Juninho & Juninha</h4>
+            <h4>{empresa.nome}</h4>
           </div>
         </section>
         <section className={styles.colunaPlano}>
-          <p>PRO</p>
+          <p>{empresa.plano}</p>
         </section>
         <section className={styles.colunaRequisicoes}>
-          <p>12355468</p>
+          <p>{formatarNumero(empresa.requisicoes)}</p>
         </section>
         <section className={styles.colunaPedidos}>
-          <p>54823665</p>
+          <p>{formatarNumero(empresa.pedidos)}</p>
         </section>
         <section className={styles.colunaUsoPlano}>
-          <progress className={styles.progresso} value="80" max="100"/>
+          <progress
+            className={styles.progresso}
+            style={{ accentColor: cor }}
+            value={empresa.usoPlano ?? 0}
+            max={100}
+          />
         </section>
-        <section className={styles.colunaStatus} style={{ color: 'normal' }}>
-          {/* {statusAtual === "normal" ? ( */}
-            <FaRegCheckCircle className={styles.icone} />
-          {/* ) : (
-            <PiWarningCircle className={styles.icone} />
-          )} */}
+        <section className={styles.colunaStatus} style={{ color: cor }}>
+          <Icone className={styles.icone} />
         </section>
       </section>
     </li>

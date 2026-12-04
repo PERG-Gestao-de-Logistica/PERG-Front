@@ -1,9 +1,9 @@
 // ==========================================
 // IMPORTAÇÕES
 // ==========================================
-import Header from "@/components/header";
+import Header from "@/components/componentesNavegador/header/header";
 import Button from "@/components/botao";
-import Footer from "@/components/footer";
+import Footer from "@/components/componentesNavegador/footer/footer";
 import styles from "./home.module.css";
 export default function Home() {
   return (

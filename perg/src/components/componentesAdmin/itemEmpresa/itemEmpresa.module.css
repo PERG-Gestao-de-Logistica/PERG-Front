@@ -128,7 +128,7 @@
 
 .colunaStatus .icone {
   font-size: 1.35rem;
-  color: #03BFB5;
+  color: var(--cor-status, #03BFB5);
 }
 
 @media (max-width: 640px) {
