@@ -1,14 +1,13 @@
 import styles from "./itemEmpresa.module.css";
-import { FaRegCheckCircle } from "react-icons/fa";
-import { PiWarningCircle } from "react-icons/pi";
+import { RiErrorWarningLine , RiCheckboxCircleLine } from "react-icons/ri";
 import type { Empresa, StatusTipo } from "@/@types/empresa";
 import { iniciais } from "@/utils/painel";
 import { CSSProperties } from "react";
 
 export const STATUS_CORES: Record<StatusTipo, string> = {
   normal: "#03BFB5",
-  atencao: "#BF8D03",
-  alerta: "#820C0C",
+  atencao: "#d6a00b",
+  alerta: "#ff0404",
 };
 
 const formatadorNumero = new Intl.NumberFormat("pt-BR");
@@ -16,7 +15,7 @@ const formatarNumero = (n: number | null) => (n == null ? "—" : formatadorNume
 
 export default function ItemEmpresa({ empresa }: { empresa: Empresa }) {
   const cor = STATUS_CORES[empresa.status];
-  const Icone = empresa.status === "normal" ? FaRegCheckCircle : PiWarningCircle;
+  const Icone = empresa.status === "normal" ? RiCheckboxCircleLine : RiErrorWarningLine;
 
   return (
     <li className={styles.itemLista} style={{ "--cor-status": cor } as CSSProperties}>

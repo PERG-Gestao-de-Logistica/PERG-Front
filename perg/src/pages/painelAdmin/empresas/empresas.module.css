@@ -3,7 +3,10 @@
   flex-direction: column;
   gap: var(--espacamento-lg);
   width: 100%;
-  height: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  max-height: 100dvh;
   min-width: 0;
   padding-bottom: var(--espacamento-pagina);
   box-sizing: border-box;

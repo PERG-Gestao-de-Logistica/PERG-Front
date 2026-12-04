@@ -1,36 +1,45 @@
 import { api } from "./api";
-import type { Empresa, EmpresaAtencao, EmpresasAtencao, EmpresasResumo, StatusTipo, Trafego,} from "@/@types/empresa";
-
+import type {
+  Empresa,
+  EmpresaBackoffice,
+  EmpresaBackofficeListaPaginada,
+  EmpresasResumo,
+  ResumoEmpresasBackoffice,
+  StatusTipo,
+  Trafego,
+} from "@/@types/empresa";
 
 export const getStatusPorUso = (uso: number): StatusTipo => {
-  if (uso >= 95) return "alerta";
-  if (uso >= 80) return "atencao";
+  if (uso >= 85) return "alerta";
+  if (uso >= 70) return "atencao";
   return "normal";
 };
 
-const statusDaSaude = (saude: string | null, uso: number | null): StatusTipo => {
-  const s = (saude ?? "").toLowerCase();
-  if (/(crit|alert|vermelh)/.test(s)) return "alerta";
-  if (/(aten|amarel|warn)/.test(s)) return "atencao";
-  if (s) return "normal";
-  return uso != null ? getStatusPorUso(uso) : "normal";
+const resolverStatus = (dto: EmpresaBackoffice): StatusTipo => {
+  const s = (dto.status ?? "").toLowerCase();
+  const assinatura = (dto.assinaturaStatus ?? "").toLowerCase();
+
+  if (/(suspens|cancel|inadimpl|bloq|crit|alert)/.test(s) || /(inadimpl|cancel|suspens)/.test(assinatura)) {
+    return "alerta";
+  }
+  if (/(aten|pend|warn)/.test(s)) {
+    return "atencao";
+  }
+  if (dto.usoPlanoPercentual != null) {
+    return getStatusPorUso(dto.usoPlanoPercentual);
+  }
+  return "normal";
 };
 
-const parseUso = (indicador: string | null): number | null => {
-  const n = parseFloat((indicador ?? "").replace(",", "."));
-  return Number.isFinite(n) ? n : null;
-};
-
-const paraEmpresa = (dto: EmpresaAtencao): Empresa => {
-  const uso = parseUso(dto.indicador);
+const paraEmpresa = (dto: EmpresaBackoffice): Empresa => {
   return {
-    id: dto.empresaId,
-    nome: dto.nome ?? "Sem nome", 
+    id: dto.id,
+    nome: dto.nomeFantasia || dto.razaoSocial || "Sem nome",
     plano: dto.plano ?? "—",
-    requisicoes: null, // não esta no endpoint da API  - pedir para o Léo acrescentar total pedidos
-    pedidos: null,     // não esta no endpoint da API   - pedir para o Léo acrescentar total requisições
-    usoPlano: uso,
-    status: statusDaSaude(dto.saude, uso),
+    requisicoes: dto.requisicoes24h,
+    pedidos: dto.pedidosTotal, 
+    usoPlano: dto.usoPlanoPercentual,
+    status: resolverStatus(dto),
   };
 };
 
@@ -38,20 +47,21 @@ export async function carregarTelaEmpresas(): Promise<{
   resumo: EmpresasResumo;
   empresas: Empresa[];
 }> {
-  const [atencao, trafego] = await Promise.all([
-    api.get<EmpresasAtencao>("/api/backoffice/empresas/atencao"),
+  const [listaEmpresas, resumoEmpresas, trafego] = await Promise.all([
+    api.get<EmpresaBackofficeListaPaginada>(
+      "/api/backoffice/empresas?Pagina=1&TamanhoPagina=100"
+    ),
+    api.get<ResumoEmpresasBackoffice>("/api/backoffice/empresas/resumo"),
     api.get<Trafego>("/api/backoffice/trafego"),
   ]);
 
-  // console.log("itens:", atencao.itens?.length, "ativas:", atencao.totalEmpresasAtivas, "atenção:", atencao.comAtencao);
-
   return {
     resumo: {
-      empresasAtivas: atencao.totalEmpresasAtivas,
-      requisicoes: trafego.indicadores.totalRequisicoes,
-      pedidos: null, // ainda não existe endpoint de admin
+      empresasAtivas: resumoEmpresas.ativas,
+      requisicoes:resumoEmpresas.requisicoes24h,
+      pedidos: resumoEmpresas.pedidosTotal,
       errosMedia: trafego.indicadores.taxaErro5xx,
     },
-    empresas: (atencao.itens ?? []).map(paraEmpresa),
+    empresas: (listaEmpresas.itens ?? []).map(paraEmpresa),
   };
 }
