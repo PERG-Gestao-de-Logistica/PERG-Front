@@ -14,7 +14,8 @@ const CONFIG_PAGINAS: Record<string, { titulo: string; subtitulo: string }> = {
     titulo: "Processamento",
     subtitulo: "Processamento assíncrono de pedidos, rotas, notificações e desempenho de workers",
   },
-  //! AVISO: Só será utilizado se sobrar tempo para construção da página
+
+  // ! AVISO: Só será utilizado se sobrar tempo para construção da página
   "/painelAdmin/empresas": {
     titulo: "Empresas",
     subtitulo: "Gestão de clientes, planos e saúde das contas",
@@ -23,6 +24,7 @@ const CONFIG_PAGINAS: Record<string, { titulo: string; subtitulo: string }> = {
 //     titulo: "Infraestrutura",
 //     subtitulo: "Monitoramento de servidores, bancos de dados e serviços",
 //   },
+
   "/painelAdmin/alertas": {
     titulo: "Alertas",
     subtitulo: "Incidentes ativos, histórico de ocorrências e logs críticos",
