@@ -21,9 +21,6 @@ const ICONES = {
   loja: "/assets/images/pedido-icone.png",
 };
 
-// ======================================
-// ETAPAS DO RASTREAMENTO
-// ======================================
 
 const etapas = [
   {
@@ -271,4 +268,3 @@ export default function Acompanhamento() {
     </div>
   );
 }
-

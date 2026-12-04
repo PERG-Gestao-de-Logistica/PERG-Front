@@ -1,14 +1,26 @@
-import { api } from "./api";
-import type { Rastreio } from "@/@types/rastreio";
+import { api, ErroApi } from "./api";
+import type { LerRastreio } from "@/@types/rastreio";
 
-export const rastreioService = {
-  obter: (token: string) => api.get<Rastreio>(`/api/Rastreio/${encodeURIComponent(token)}`),
-};
+export function normalizarTokenRastreio(valor: string): string {
+  return valor.trim();
+}
 
-// Aceita o código puro ou o link inteiro do e-mail (.../rastreio/CODIGO)
-export function extrairToken(texto: string) {
-  const limpo = texto.trim();
-  const marcador = "/rastreio/";
-  const i = limpo.indexOf(marcador);
-  return (i >= 0 ? limpo.slice(i + marcador.length) : limpo).split(/[?#]/)[0];
+export async function buscarRastreioPorToken(tokenInformado: string): Promise<LerRastreio> {
+  const token = normalizarTokenRastreio(tokenInformado);
+
+  if (!token) {
+    throw new Error("Digite o código de rastreamento.");
+  }
+
+  try {
+    return await api.get<LerRastreio>(`/api/Rastreio/${encodeURIComponent(token)}`);
+  } catch (e) {
+    if (e instanceof ErroApi) {
+      if (e.status === 404) {
+        throw new Error("Código de rastreamento não encontrado. Verifique o código enviado no e-mail.");
+      }
+      throw new Error(e.message);
+    }
+    throw new Error("Não foi possível consultar o rastreamento no momento.");
+  }
 }
