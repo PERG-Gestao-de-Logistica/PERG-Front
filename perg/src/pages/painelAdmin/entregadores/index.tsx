@@ -570,12 +570,17 @@ export default function EntregadoresAdmin() {
   }
 
   const pend = selecionado ? pendencias(selecionado) : [];
-  const enviados = selecionado?.documentos.length ?? 0;
+  const documentosVisiveis = selecionado
+    ? selecionado.tipoVeiculo === "Bike"
+      ? selecionado.documentos.filter((documento) => documento.tipo === "Selfie")
+      : selecionado.documentos
+    : [];
+  const enviados = documentosVisiveis.length;
   const tiposObrigatorios = selecionado ? documentosExigidos(selecionado) : [];
   const tiposDocumentosVisiveis: TipoDocumentoTela[] = selecionado
     ? [
         ...tiposObrigatorios,
-        ...selecionado.documentos
+        ...documentosVisiveis
           .map((documento) => documento.tipo)
           .filter((tipo) => !tiposObrigatorios.includes(tipo)),
       ]
@@ -770,7 +775,7 @@ export default function EntregadoresAdmin() {
                   <div className={styles.documentos}>
                     {tiposDocumentosVisiveis.map((tipo) => {
                       const nome = nomeTipoDocumento(tipo);
-                      const d = selecionado.documentos.find((x) => x.tipo === tipo);
+                      const d = documentosVisiveis.find((x) => x.tipo === tipo);
                       if (!d) {
                         return (
                           <article key={tipo} className={`${styles.documento} ${styles.documentoFaltando}`}>

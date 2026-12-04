@@ -8,6 +8,7 @@ import styles from "./menuAdmin.module.css";
 import { useEffect, useState } from "react";
 import { HiOutlineIdentification } from "react-icons/hi2";
 import { useAuth } from "@/hooks/useAuth";
+import { PiBuildings } from "react-icons/pi";
 
 //* // Array de configuração dos links do menu.
 const itensMenu = [
@@ -26,13 +27,13 @@ const itensMenu = [
     rota: "/painelAdmin/processamento",
     icone: SiDatabricks,
   },
-  //! AVISO: Só será utilizado se sobrar tempo para construção da página
-  // {
-  //   nome: "Empresas",
-  //   rota: "/painelAdmin/empresas",
-  //   icone: PiBuildings,
-  // },
-  //! AVISO: Só será utilizado se sobrar tempo para construção da página
+  // ! AVISO: Só será utilizado se sobrar tempo para construção da página
+  {
+    nome: "Empresas",
+    rota: "/painelAdmin/empresas",
+    icone: PiBuildings,
+  },
+  // ! AVISO: Só será utilizado se sobrar tempo para construção da página
   // {
   //   nome: "Infraestrutura",
   //   rota: "/painelAdmin/infraestrutura",

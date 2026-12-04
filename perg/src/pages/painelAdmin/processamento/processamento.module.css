@@ -210,7 +210,7 @@
 .tabela td {
   padding: 9px 6px;
   white-space: nowrap;
-  border-bottom: var(--largura-borda) solid var(--cor-primaria-secundaria);
+  border-bottom: var(--largura-borda) solid #075052;
   line-height: var(--altura-linha-texto);
 }
 
@@ -220,10 +220,13 @@
   font-size: var(--tamanho-texto-auxiliar);
   font-weight: var(--peso-medio);
   text-transform: uppercase;
+  border-bottom: var(--largura-borda) solid #075052;
+
 }
 
 .tabela tbody th {
   color: var(--cor-texto-branco);
+  border-bottom: var(--largura-borda) solid #075052;
   font-family: var(--fonte-titulo);
   font-size: var(--tamanho-texto);
   font-weight: var(--peso-semi-negrito);
@@ -231,6 +234,7 @@
 
 .tabela td {
   color: var(--cor-texto-branco);
+  border-bottom: var(--largura-borda) solid #075052;
   font-family: var(--fonte-texto);
   font-size: var(--tamanho-texto);
 }
