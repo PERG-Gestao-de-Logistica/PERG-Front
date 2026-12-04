@@ -84,7 +84,7 @@ type Modal =
   | { tipo: "suspender" }
   | null;
 
-type Pendencia = { tipo: TipoDocumento | "Celular"; falta: string };
+type Pendencia = { tipo: TipoDocumentoTela; falta: string };
 type ItemChecklist = { texto: string; situacao: "ok" | "aguardando" | "problema" };
 
 // ----- Formatação -----
@@ -227,9 +227,13 @@ function mensagemFalha(erro: unknown, padrao: string) {
 }
 
 // ----- Regras da análise -----
-// Bike não tem placa: dispensa o CRLV
-const documentosExigidos = (e: EntregadorTela): TipoDocumento[] =>
-  e.tipoVeiculo === "Bike" ? ["Selfie", "CNH"] : ["Selfie", "CNH", "CRLV"];
+// Mesma regra da API: moto/carro/van/caminhão pedem CNH e CRLV. Bike não precisa de habilitação nem tem placa:
+// pede só um documento com foto (CNH, se o entregador mandou, ou RG).
+const documentoComFotoDaBike = (e: EntregadorTela): TipoDocumentoTela =>
+  e.documentos.some((d) => d.tipo === "CNH") ? "CNH" : "DocumentoIdentidade";
+
+const documentosExigidos = (e: EntregadorTela): TipoDocumentoTela[] =>
+  e.tipoVeiculo === "Bike" ? ["Selfie", documentoComFotoDaBike(e)] : ["Selfie", "CNH", "CRLV"];
 
 const cnhVencida = (d: Pick<DocumentoEntregador, "validade"> | undefined) =>
   !!d?.validade && new Date(`${d.validade}T23:59:59`) < new Date();
@@ -238,46 +242,51 @@ function pendencias(e: EntregadorTela): Pendencia[] {
   const lista: Pendencia[] = [];
   for (const tipo of documentosExigidos(e)) {
     const d = e.documentos.find((x) => x.tipo === tipo);
-    // "a selfie", "a CNH", "o CRLV"
-    const artigo = tipo === "CRLV" ? "o" : "a";
-    const nome = tipo === "Selfie" ? "selfie" : tipo;
+    // "a selfie", "a CNH", "o CRLV", "o documento de identidade"
+    const artigo = artigoTipoDocumento(tipo);
+    const nome = tipo === "DocumentoIdentidade" ? "documento de identidade" : tipo === "Selfie" ? "selfie" : tipo;
     if (!d) lista.push({ tipo, falta: `o envio d${artigo} ${nome}` });
     else if (d.status === "Pendente") lista.push({ tipo, falta: `aprovar ${artigo} ${nome}` });
     else if (d.status === "Rejeitado") lista.push({ tipo, falta: `o reenvio d${artigo} ${nome}` });
     else if (tipo === "CNH" && cnhVencida(d)) lista.push({ tipo, falta: "uma CNH dentro da validade" });
   }
-  if (!e.telefoneConfirmado) lista.push({ tipo: "Celular", falta: "confirmar o celular" });
   return lista;
 }
 
 function checklist(e: EntregadorTela): ItemChecklist[] {
-  const situacaoDoc = (tipo: TipoDocumento): ItemChecklist["situacao"] => {
+  const situacaoDoc = (tipo: TipoDocumentoTela): ItemChecklist["situacao"] => {
     const d = e.documentos.find((x) => x.tipo === tipo);
     if (!d || d.status === "Rejeitado" || (tipo === "CNH" && cnhVencida(d))) return "problema";
     return d.status === "Aprovado" ? "ok" : "aguardando";
   };
-  const texto = (tipo: TipoDocumento, aprovado: string) => {
+  const texto = (tipo: TipoDocumentoTela, aprovado: string) => {
     const d = e.documentos.find((x) => x.tipo === tipo);
-    const fim = tipo === "CRLV" ? "o" : "a";
-    if (!d) return `${tipo} não enviad${fim}`;
-    if (d.status === "Rejeitado") return `${tipo} rejeitad${fim}, aguardando reenvio`;
-    if (d.status === "Pendente") return `${tipo} aguardando análise`;
+    const fim = artigoTipoDocumento(tipo);
+    const nomeMinusculo = nomeTipoDocumento(tipo);
+    const nome = nomeMinusculo.charAt(0).toUpperCase() + nomeMinusculo.slice(1);
+    if (!d) return `${nome} não enviad${fim}`;
+    if (d.status === "Rejeitado") return `${nome} rejeitad${fim}, aguardando reenvio`;
+    if (d.status === "Pendente") return `${nome} aguardando análise`;
     return aprovado;
   };
 
-  const itens: ItemChecklist[] = [
-    { texto: texto("Selfie", "Selfie aprovada"), situacao: situacaoDoc("Selfie") },
-    {
-      texto: e.telefoneConfirmado ? "Celular confirmado" : "Celular não confirmado",
-      situacao: e.telefoneConfirmado ? "ok" : "problema",
-    },
-    {
+  const itens: ItemChecklist[] = [{ texto: texto("Selfie", "Selfie aprovada"), situacao: situacaoDoc("Selfie") }];
+
+  // Bike: basta um documento com foto (CNH ou RG). Motorizado: CNH dentro da validade + CRLV.
+  const documentoComFoto = e.tipoVeiculo === "Bike" ? documentoComFotoDaBike(e) : "CNH";
+  if (documentoComFoto === "CNH") {
+    itens.push({
       texto: cnhVencida(e.documentos.find((x) => x.tipo === "CNH"))
         ? "CNH vencida"
         : texto("CNH", "CNH aprovada e dentro da validade"),
       situacao: situacaoDoc("CNH"),
-    },
-  ];
+    });
+  } else {
+    itens.push({
+      texto: texto("DocumentoIdentidade", "Documento de identidade aprovado"),
+      situacao: situacaoDoc("DocumentoIdentidade"),
+    });
+  }
   if (e.tipoVeiculo !== "Bike") itens.push({ texto: texto("CRLV", "CRLV aprovado"), situacao: situacaoDoc("CRLV") });
   return itens;
 }
@@ -568,7 +577,7 @@ export default function EntregadoresAdmin() {
         ...tiposObrigatorios,
         ...selecionado.documentos
           .map((documento) => documento.tipo)
-          .filter((tipo) => !tiposObrigatorios.includes(tipo as TipoDocumento)),
+          .filter((tipo) => !tiposObrigatorios.includes(tipo)),
       ]
     : [];
 
@@ -716,11 +725,6 @@ export default function EntregadoresAdmin() {
                   <div className={styles.dado}>
                     <span className={styles.rotuloDado}>Celular</span>
                     <strong>{selecionado.telefone}</strong>
-                    {selecionado.telefoneConfirmado ? (
-                      <span className={styles.confirmado}>✓ confirmado por SMS</span>
-                    ) : (
-                      <span className={styles.naoConfirmado}>não confirmado</span>
-                    )}
                   </div>
                   <div className={styles.dado}>
                     <span className={styles.rotuloDado}>Cidade</span>
