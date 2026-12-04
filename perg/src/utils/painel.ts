@@ -26,4 +26,8 @@ export function iniciais(nome: string) {
 
 export const primeiroNome = (nome: string) => nome.trim().split(/\s+/)[0] ?? "";
 
+<<<<<<< HEAD
 export const nomePapel = (papel: string) => (papel === "Admin" ? "Admin" : "Funcionário");
+=======
+export const nomePapel = (papel: string) => (papel === "Admin" ? "Admin" : "Funcionário");
+>>>>>>> 2696dc7 (:sparkles: feat: consumo da tela empresas e menu admin. Ajuste na estrutura das pastas)

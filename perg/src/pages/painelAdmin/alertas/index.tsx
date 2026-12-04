@@ -1,4 +1,4 @@
-import { corPorIndicador } from "@/types/alerta";
+import { corPorIndicador } from "@/@types/alerta";
 import type {
   Alerta,
   AlertaDetalheApi,
@@ -7,7 +7,7 @@ import type {
   ContagemAlertasApi,
   ListaAlertasApi,
   SeveridadeAlertaApi,
-} from "@/types/alerta";
+} from "@/@types/alerta";
 import { useEffect, useState } from "react";
 import styles from "./alertas.module.css";
 import { api } from "@/services/api";

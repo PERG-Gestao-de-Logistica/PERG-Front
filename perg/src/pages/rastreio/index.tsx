@@ -1,9 +1,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/router";
+<<<<<<< HEAD
 import { extrairToken } from "@/services/rastreioService";
 import Footer from "@/components/footer";
 import HeaderRastreio from "@/components/headerRastreio";
+=======
+import Footer from "@/components/componentesNavegador/footer/footer";
+import HeaderRastreio from "@/components/componentesNavegador/headerRastreio/headerRastreio";
+>>>>>>> 2696dc7 (:sparkles: feat: consumo da tela empresas e menu admin. Ajuste na estrutura das pastas)
 import styles from "./rastreio.module.css";
 
 export default function Rastreio() {
