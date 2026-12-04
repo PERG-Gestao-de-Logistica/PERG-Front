@@ -1,10 +1,11 @@
 
 /* ========================================== */
-/* ESTRUTURA GERAL DA PÁGINA */
+/* 1. ESTRUTURA GERAL DA PÁGINA */
 /* ========================================== */
 
 .paginaVisaoGeral {
   display: flex;
+  width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
@@ -12,29 +13,30 @@
   gap: var(--espacamento-md);
   overflow: hidden;
   color: var(--cor-texto-branco);
+  font-family: var(--fonte-texto);
   box-sizing: border-box;
 }
 
-.paginaVisaoGeral h1 {
-  color: var(--cor-texto-branco);
-  font-family: var(--fonte-titulo);
-  font-size: var(--tamanho-titulo-card);
-  line-height: var(--altura-linha-subtitulo);
-}
-
+.paginaVisaoGeral h1,
 .paginaVisaoGeral h2 {
   color: var(--cor-texto-branco);
   font-family: var(--fonte-titulo);
-  font-size: var(--tamanho-titulo-secao);
   line-height: var(--altura-linha-subtitulo);
 }
 
+.paginaVisaoGeral h1 {
+  font-size: var(--tamanho-titulo-card);
+}
+
+.paginaVisaoGeral h2 {
+  font-size: var(--tamanho-titulo-secao);
+}
+
 /* ========================================== */
-/* GRADES DA PÁGINA */
+/* 2. GRADE PRINCIPAL E DISTRIBUIÇÃO */
 /* ========================================== */
 
-
-.gradePrincipal{
+.gradePrincipal {
   display: flex;
   flex: 1;
   min-width: 0;
@@ -42,7 +44,6 @@
   flex-direction: column;
   gap: var(--espacamento-md);
 }
-
 
 .gradeSuperior,
 .gradeInferior {
@@ -53,16 +54,16 @@
   gap: var(--espacamento-md);
 }
 
-.gradeSuperior{
-   flex: 1.4 1 0;
+.gradeSuperior {
+  flex: 1.4 1 0;
 }
 
-.gradeInferior{
-   flex: 0.8 1 0;
+.gradeInferior {
+  flex: 0.8 1 0;
 }
 
 /* ========================================== */
-/* CARDS GERAIS */
+/* 3. ESTRUTURA E APARÊNCIA DOS CARDS */
 /* ========================================== */
 
 .cardEmpresas,
@@ -89,15 +90,15 @@
   text-align: center;
 }
 
-
 /* ========================================== */
-/* PRIMEIRO CARD - CABEÇALHO */
+/* 4. CABEÇALHOS DOS CARDS */
 /* ========================================== */
 
 .cabecalho_visao {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--espacamento-sm);
   margin-bottom: 18px;
 }
 
@@ -107,74 +108,248 @@
 }
 
 .cabecalho_visao a {
-  font-size: 12px;
   color: var(--cor-verde-destaque);
+  font-size: var(--tamanho-texto-auxiliar);
   text-decoration: none;
 }
 
+.atualizadoAgora {
+  color: var(--cor-verde-destaque);
+  font-size: var(--tamanho-texto-auxiliar);
+}
 
 /* ========================================== */
-/* COLUNAS DA TABELA */
+/* 5. CARD - EMPRESAS QUE PEDEM ATENÇÃO */
 /* ========================================== */
+
+/* Estrutura do card */
+
+.cardEmpresas {
+  padding: 14px;
+}
+
+/* Cabeçalho */
+
+.cardEmpresas .cabecalho_visao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: var(--espacamento-sm);
+  margin-bottom: 12px;
+}
+
+.cardEmpresas .cabecalho_visao h1 {
+  min-width: 0;
+  font-size: var(--tamanho-titulo-card);
+  font-weight: var(--peso-semi-negrito);
+}
+
+.cardEmpresas .cabecalho_visao a {
+  flex-shrink: 0;
+  font-size: var(--tamanho-texto-auxiliar);
+}
+
+/* Grade das colunas e registros */
 
 .colunas,
 .linha {
   display: grid;
-  grid-template-columns: 1.35fr 1.2fr 1.15fr 0.55fr 12px;
+  min-width: 0;
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(0, 1.2fr)
+    minmax(0, 1.1fr)
+    minmax(0, 0.7fr)
+    12px;
   align-items: center;
   gap: 8px;
 }
 
-.atualizadoAgora {
-  font-size: 12px;
-  color: var(--cor-verde-destaque);
+/* Cabeçalho das colunas */
+
+.colunas {
+  padding: 0 0 7px;
+  border-bottom: 1px solid color-mix(
+    in srgb,
+    var(--cor-verde-destaque) 20%,
+    transparent
+  );
 }
 
-/* ========================================== */
-/* ÁREA DOS ALERTAS */
-/* ========================================== */
+.colunas p {
+  min-width: 0;
+  color: #6cceca;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-regular);
+  white-space: nowrap;
+}
 
-.areaCard {
-  display: grid;
-  min-height: 0;
+/* Área de registros */
+
+.empresasLinhas {
   flex: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: min-content;
-  align-content: start;
-  gap: 12px;
-  width: 100%;
-  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  padding-right: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-primaria-verde-escuro)
+    var(--cor-primaria-secundaria);
 }
+
+/* Linhas das empresas */
+
+.linha {
+  min-height: 48px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(
+    in srgb,
+    var(--cor-verde-destaque) 15%,
+    transparent
+  );
+}
+
+.linha:last-child {
+  border-bottom: none;
+}
+
+/* Identificação da empresa */
+
+.empresa {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Avatar */
+
+.avatar {
+  display: flex;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: var(--cor-secundaria-verde);
+  color: var(--cor-primaria-secundaria);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-semi-negrito);
+}
+
+/* Nome e plano */
+
+.area_empresa {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+}
+
+.area_empresa strong {
+  overflow: hidden;
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-texto);
+  font-weight: var(--peso-semi-negrito);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.plano {
+  color: var(--cor-texto-secundario);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  line-height: 1.2;
+}
+
+/* Motivo e indicador */
+
+.motivo,
+.indicador {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.motivo {
+  color: var(--cor-texto-branco);
+}
+
+.indicador {
+  color: #6cceca;
+}
+
+/* Saúde da empresa */
+
+.saudeRisco,
+.saudeAtencao,
+.saudeTeste,
+.saudeNeutra {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+  font-weight: var(--peso-semi-negrito);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.saudeRisco {
+  color: #ff6868;
+}
+
+.saudeAtencao {
+  color: #ffb547;
+}
+
+.saudeTeste {
+  color: #6c9bff;
+}
+
+.saudeNeutra {
+  color: var(--cor-texto-secundario);
+}
+
+/* Seta de navegação */
+
+.seta {
+  color: var(--cor-verde-destaque);
+  font-family: var(--fonte-texto);
+  font-size: 19px;
+  line-height: 1;
+  text-align: right;
+}
+
+/* ========================================== */
+/* 6. CARD - STATUS DOS SERVIÇOS */
+/* ========================================== */
 
 .listaServicos {
-  min-height: 0;
   flex: 1;
-  overflow: auto;
-}
-
-.mini_card {
-  background-color: #0A3539;
-  border-radius: 20px;
-  min-height: 100px;
-  width: 100%;
   min-width: 0;
-  padding: 12px;
-  box-sizing: border-box;
-  overflow-wrap: break-word;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
-.imagemResumo {
-  width: 120px;
-  height: auto;
-  object-fit: contain;
-}
+/* Linha do serviço */
 
 .linhaServico {
   display: grid;
+  min-height: 39px;
   grid-template-columns: minmax(0, 1fr) 110px;
   align-items: center;
   gap: 12px;
-  min-height: 39px;
   padding: 7px 0;
   border-bottom: 1px solid color-mix(
     in srgb,
@@ -187,16 +362,27 @@
   border-bottom: none;
 }
 
+/* Nome do serviço */
+
 .nomeServico {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 8px;
-  min-width: 0;
-  font-size: 14px;
 }
 
+.nomeServico p {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--tamanho-texto);
+  text-overflow: ellipsis;
+}
+
+/* Indicadores circulares */
+
 .pontoOnline,
-.pontoDegradado {
+.pontoDegradado,
+.pontoIndisponivel {
   flex: 0 0 14px;
   width: 14px;
   height: 14px;
@@ -211,225 +397,186 @@
   background-color: #ff9f35;
 }
 
+.pontoIndisponivel {
+  background-color: var(--cor-texto-secundario);
+}
+
+/* Status dos serviços */
+
 .statusOnline,
-.statusDegradado {
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--cor-verde-destaque);
-  text-align: center;
+.statusDegradado,
+.statusIndisponivel {
   justify-self: center;
+  font-size: var(--tamanho-texto);
+  font-weight: var(--peso-semi-negrito);
   text-align: center;
+  white-space: nowrap;
 }
 
 .statusOnline {
   color: var(--cor-verde-destaque);
-   font-size: 14px;
 }
 
 .statusDegradado {
   color: #ff9f35;
-  font-size: 14px;
 }
 
-
-.colunas {
-  padding: 0 0 10px;
-  margin-top: 10px;
-  border-bottom: 1px solid color-mix(
-    in srgb,
-    var(--cor-verde-destaque) 20%,
-    transparent
-  );
+.statusIndisponivel {
+  color: var(--cor-texto-secundario);
 }
 
-.colunas span {
-  font-size: 12px;
-  color: #6CCECA;
+/* ========================================== */
+/* 7. CARD - ALERTAS RECENTES */
+/* ========================================== */
+
+/* Área dos alertas */
+
+.areaCard {
+  display: grid;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Cabeçalho */
+
+.cardAlertas .cabecalho_visao {
+  flex-wrap: wrap;
+}
+
+.cardAlertas .cabecalho_visao h1 {
+  min-width: 0;
+  flex: 1 1 10rem;
+  font-size: var(--tamanho-titulo-card);
+}
+
+.cardAlertas .cabecalho_visao a {
+  flex: 0 0 auto;
   white-space: nowrap;
 }
 
-/* ========================================== */
-/* LINHAS DAS EMPRESAS */
-/* ========================================== */
+/* Mini cards */
 
-
-.empresasLinhas{
-  min-height: 0;
-  max-height: none;
-  flex: 1;
-  overflow: auto;
-  overflow-x: hidden;
-  padding-right: 8px;
-  scrollbar-color: var(--cor-primaria-verde-escuro) var(--cor-primaria-secundaria);
-}
-
-
-.linha {
-  min-height: 39px;
-  padding: 12px 0;
-  border-bottom: 1px solid color-mix(
-    in srgb,
-    var(--cor-verde-destaque) 15%,
-    transparent
-  );
-}
-
-.linha:last-child {
-  border-bottom: none;
-}
-
-/* ========================================== */
-/* IDENTIFICAÇÃO DA EMPRESA */
-/* ========================================== */
-
-.empresa {
+.mini_card {
   display: flex;
-  align-items: center;
-  gap: var(--espacamento-sm);
+  width: 100%;
   min-width: 0;
+  min-height: 100px;
+  flex-direction: column;
+  gap: var(--espacamento-xs);
+  padding: 12px;
+  overflow-wrap: break-word;
+  border-radius: 20px;
+  background-color: #0a3539;
+  box-sizing: border-box;
 }
 
-.avatar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  background-color: var(--cor-secundaria-verde);
-  color: var(--cor-primaria-secundaria);
-  border-radius: 8px;
-  font-size: var(--tamanho-texto);
-  font-weight: 600;
-}
-
+/* Informações superiores do alerta */
 
 .area_status {
   display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: var(--espacamento-xs) var(--espacamento-sm);
 }
+
+.area_status > p {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--tamanho-texto-auxiliar);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Badge de severidade */
 
 .estadoBadge {
-  padding: 3px 10px;
+  flex: 0 0 auto;
+  padding: 3px 8px;
   border-radius: 10px;
-  color: #021A1D;
-  font-weight: 700;
+  color: #021a1d;
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: var(--peso-negrito);
+  white-space: nowrap;
 }
 
-.descricao_texto{
+/* Título do alerta */
+
+.afetadas_texto {
+  margin: var(--espacamento-xs) 0 0;
+  color: var(--cor-texto-branco);
+  font-size: var(--tamanho-texto);
+  font-weight: var(--peso-semi-negrito);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Descrição do alerta */
+
+.descricao_texto {
+  margin: 0;
   color: var(--cor-texto-secundario);
+  font-size: var(--tamanho-texto-auxiliar);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
+
+/* Cores de severidade */
+
 .area_status[data-estado="Crítico"] {
-  color: #FF6868;
+  color: #ff6868;
 }
+
 .area_status[data-estado="Crítico"] .estadoBadge {
-  background-color: #FF6868;
+  background-color: #ff6868;
 }
 
 .area_status[data-estado="Alto"] {
-  color: #FF9F35;
+  color: #ff9f35;
 }
+
 .area_status[data-estado="Alto"] .estadoBadge {
-  background-color: #FF9F35;
+  background-color: #ff9f35;
 }
 
 .area_status[data-estado="Médio"] {
-  color: #FFB547;
+  color: #ffb547;
 }
+
 .area_status[data-estado="Médio"] .estadoBadge {
-  background-color: #FFB547;
+  background-color: #ffb547;
 }
 
-.area_status[data-estado="Aberto"] {
-  color: #6C9BFF;
-}
-.area_status[data-estado="Aberto"] .estadoBadge {
-  background-color: #6C9BFF;
+.area_status[data-estado="Aberto"],
+.area_status[data-estado="Baixo"] {
+  color: #6c9bff;
 }
 
-.area_empresa {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.area_empresa strong {
-  font-size: 15px;
-  font-weight: 600;
-  font-family: var(--fonte-titulo);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.area_empresa span {
-  font-size: 11px;
-  color: #6CCECA;
+.area_status[data-estado="Aberto"] .estadoBadge,
+.area_status[data-estado="Baixo"] .estadoBadge {
+  background-color: #6c9bff;
 }
 
 /* ========================================== */
-/* INFORMAÇÕES DAS EMPRESAS */
+/* 8. CARD - RESUMO DE EMPRESAS */
 /* ========================================== */
 
-.motivo,
-.indicador {
-  font-size: 15px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.cardResumo {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
-.motivo {
-  color: var(--cor-texto-branco);
-}
+/* Área da ilustração e conteúdo */
 
-.indicador {
-  color: #6CCECA;
-}
-
-.plano{
-  font-size: 13px;
-}
-
-/* ========================================== */
-/* INDICADORES DE SAÚDE */
-/* ========================================== */
-
-.saudeRisco,
-.saudeAtencao,
-.saudeTeste {
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.saudeRisco {
-  color: #FF6868;
-}
-
-.saudeAtencao {
-  color: #FFB547;
-}
-
-.saudeTeste {
-  color: #6C9BFF;
-}
-
-/* ========================================== */
-/* SETA DE DETALHES */
-/* ========================================== */
-
-.seta {
-  color: var(--cor-verde-destaque);
-  font-size: 20px;
-  text-align: right;
-}
-
-
-/* ========================================== */
-/* CARD EMPRESA */
-/* ========================================== */
 .resumoArea {
   display: flex;
   width: 100%;
@@ -440,13 +587,71 @@
   text-align: center;
 }
 
+/* Imagem */
+
+.imagemResumo {
+  width: 120px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Textos */
+
 .resumoTexto {
   margin-top: 0;
   text-align: center;
 }
 
+.resumoTexto h1 {
+  font-size: var(--tamanho-titulo-card);
+}
 
-/* Notebook and smaller layouts use natural page height and vertical scrolling. */
+/* ========================================== */
+/* 9. ESTADOS DE CARREGAMENTO E ERRO */
+/* ========================================== */
+
+.mensagemEstado {
+  grid-column: 1 / -1;
+  padding: var(--espacamento-sm) 0;
+  color: var(--cor-texto-secundario);
+  font-size: var(--tamanho-texto);
+}
+
+.mensagemErro {
+  display: grid;
+  min-width: 0;
+  grid-column: 1 / -1;
+  justify-items: start;
+  gap: var(--espacamento-sm);
+  padding: var(--espacamento-sm) 0;
+  color: var(--cor-texto-branco);
+  overflow-wrap: anywhere;
+}
+
+.mensagemErro p {
+  font-size: var(--tamanho-texto);
+}
+
+.mensagemErro button {
+  padding: var(--espacamento-xs) var(--espacamento-sm);
+  border: var(--largura-borda) solid var(--cor-verde-destaque);
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--cor-verde-destaque);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  cursor: pointer;
+}
+
+.mensagemErro button:hover {
+  background: var(--cor-verde-destaque);
+  color: var(--cor-primaria-escura);
+}
+
+/* ========================================== */
+/* 10. RESPONSIVIDADE - TABLETS E ALTURA */
+/* ========================================== */
+
 @media (max-width: 1200px), (max-height: 700px) {
   .paginaVisaoGeral {
     height: auto;
@@ -466,12 +671,20 @@
     grid-template-rows: auto;
   }
 
+  .gradeSuperior {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gradeInferior {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .cardEmpresas,
   .cardServicos,
   .cardAlertas,
   .cardResumo {
     min-height: 12rem;
-    overflow: visible;
+    overflow: hidden;
   }
 
   .empresasLinhas,
@@ -485,33 +698,16 @@
     max-height: 14rem;
   }
 
-  .cardEmpresas {
-    overflow-x: auto;
-  }
-
   .areaCard {
     max-height: 22rem;
   }
-
-  .gradeSuperior {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .gradeInferior {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .colunas,
-  .linha {
-    min-width: 600px;
-  }
-
-  .mini_card {
-    min-height: 100px;
-  }
 }
 
-@media (max-width: 900px) {
+/* ========================================== */
+/* 11. RESPONSIVIDADE - TELAS MÉDIAS */
+/* ========================================== */
+
+@media (max-width: 1000px) {
   .cardEmpresas,
   .cardServicos,
   .cardAlertas,
@@ -520,14 +716,23 @@
     box-sizing: border-box;
   }
 
+  .gradeInferior {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .areaCard {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacamento-sm);
   }
 
   .mini_card {
-    min-height: 110px;
+    min-height: 0;
   }
 }
+
+/* ========================================== */
+/* 12. RESPONSIVIDADE - TABLETS E CELULARES */
+/* ========================================== */
 
 @media (max-width: 720px) {
   .paginaVisaoGeral {
@@ -535,14 +740,13 @@
     gap: var(--espacamento-md);
   }
 
-  .gradeSuperior {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+  .gradeSuperior,
   .gradeInferior {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--espacamento-md);
   }
+
+  /* Cards */
 
   .cardEmpresas,
   .cardServicos,
@@ -551,10 +755,82 @@
     padding: 14px;
   }
 
-  .cabecalho_visao {
-    gap: var(--espacamento-sm);
-    flex-wrap: wrap;
+  /* Empresas */
+
+  .cardEmpresas .colunas {
+    display: none;
   }
+
+  .linha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "empresa saude"
+      "motivo indicador";
+    gap: var(--espacamento-sm) var(--espacamento-md);
+    min-height: 0;
+    padding: var(--espacamento-md) 0;
+  }
+
+  .empresa {
+    grid-area: empresa;
+  }
+
+  .motivo {
+    grid-area: motivo;
+  }
+
+  .indicador {
+    grid-area: indicador;
+  }
+
+  .saudeRisco,
+  .saudeAtencao,
+  .saudeTeste,
+  .saudeNeutra {
+    grid-area: saude;
+    align-self: center;
+    justify-self: end;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    text-align: right;
+  }
+
+  .seta {
+    display: none;
+  }
+
+  .motivo,
+  .indicador {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+
+  /* Identificação das informações */
+
+  .motivo::before,
+  .indicador::before {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--cor-texto-secundario);
+    content: attr(data-label);
+    font-size: var(--tamanho-texto-auxiliar);
+    font-weight: var(--peso-semi-negrito);
+  }
+
+  .saudeRisco::before,
+  .saudeAtencao::before,
+  .saudeTeste::before,
+  .saudeNeutra::before {
+    color: var(--cor-texto-secundario);
+    content: attr(data-label) ": ";
+    font-size: var(--tamanho-texto-auxiliar);
+  }
+
+  /* Serviços */
 
   .linhaServico {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -566,9 +842,12 @@
   }
 
   .statusOnline,
-  .statusDegradado {
-    font-size: var(--tamanho-texto-auxiliar);
+  .statusDegradado,
+  .statusIndisponivel {
+    font-size: var(--tamanho-texto);
   }
+
+  /* Alertas */
 
   .areaCard {
     grid-template-columns: minmax(0, 1fr);
@@ -580,7 +859,13 @@
   }
 }
 
+/* ========================================== */
+/* 13. RESPONSIVIDADE - CELULARES PEQUENOS */
+/* ========================================== */
+
 @media (max-width: 480px) {
+  /* Cards */
+
   .cardEmpresas,
   .cardServicos,
   .cardAlertas,
@@ -588,12 +873,45 @@
     padding: var(--espacamento-sm);
   }
 
+  /* Empresas */
+
+  .cardEmpresas .cabecalho_visao {
+    align-items: flex-start;
+  }
+
+  .cardEmpresas .cabecalho_visao h1 {
+    font-size: var(--tamanho-titulo-card);
+  }
+
+  .avatar {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .colunas p,
+  .plano {
+    font-size: var(--tamanho-texto-auxiliar);
+  }
+
+  .area_empresa strong,
+  .motivo,
+  .indicador,
+  .saudeRisco,
+  .saudeAtencao,
+  .saudeTeste,
+  .saudeNeutra {
+    font-size: var(--tamanho-texto);
+  }
+
+  /* Cabeçalhos */
+
   .cabecalho_visao {
     align-items: flex-start;
   }
 
   .cabecalho_visao h1 {
-    font-size: var(--tamanho-texto);
+    font-size: var(--tamanho-titulo-card);
   }
 
   .cabecalho_visao a,
@@ -601,21 +919,25 @@
     font-size: var(--tamanho-texto-auxiliar);
   }
 
+  /* Serviços */
+
   .linhaServico {
     min-height: 2.2rem;
   }
 
   .pontoOnline,
-  .pontoDegradado {
+  .pontoDegradado,
+  .pontoIndisponivel {
+    flex-basis: 10px;
     width: 10px;
     height: 10px;
-    flex-basis: 10px;
   }
+
+  /* Alertas */
 
   .area_status {
     flex-wrap: wrap;
     gap: var(--espacamento-xs);
-    font-size: var(--tamanho-texto-auxiliar);
   }
 
   .estadoBadge {
@@ -624,10 +946,24 @@
   }
 
   .afetadas_texto {
-    font-size: var(--tamanho-texto-auxiliar);
+    font-size: var(--tamanho-texto);
   }
 
   .descricao_texto {
     font-size: var(--tamanho-texto-auxiliar);
+  }
+}
+
+/* ========================================== */
+/* 14. ACESSIBILIDADE */
+/* ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .paginaVisaoGeral *,
+  .paginaVisaoGeral *::before,
+  .paginaVisaoGeral *::after {
+    scroll-behavior: auto;
+    transition: none;
+    animation: none;
   }
 }

@@ -227,9 +227,8 @@ function mensagemFalha(erro: unknown, padrao: string) {
 }
 
 // ----- Regras da análise -----
-// Bike não tem placa: dispensa o CRLV
 const documentosExigidos = (e: EntregadorTela): TipoDocumento[] =>
-  e.tipoVeiculo === "Bike" ? ["Selfie", "CNH"] : ["Selfie", "CNH", "CRLV"];
+  e.tipoVeiculo === "Bike" ? ["Selfie"] : ["Selfie", "CNH", "CRLV"];
 
 const cnhVencida = (d: Pick<DocumentoEntregador, "validade"> | undefined) =>
   !!d?.validade && new Date(`${d.validade}T23:59:59`) < new Date();
@@ -271,14 +270,21 @@ function checklist(e: EntregadorTela): ItemChecklist[] {
       texto: e.telefoneConfirmado ? "Celular confirmado" : "Celular não confirmado",
       situacao: e.telefoneConfirmado ? "ok" : "problema",
     },
-    {
-      texto: cnhVencida(e.documentos.find((x) => x.tipo === "CNH"))
-        ? "CNH vencida"
-        : texto("CNH", "CNH aprovada e dentro da validade"),
-      situacao: situacaoDoc("CNH"),
-    },
   ];
-  if (e.tipoVeiculo !== "Bike") itens.push({ texto: texto("CRLV", "CRLV aprovado"), situacao: situacaoDoc("CRLV") });
+  if (e.tipoVeiculo !== "Bike") {
+    itens.push(
+      {
+        texto: cnhVencida(e.documentos.find((x) => x.tipo === "CNH"))
+          ? "CNH vencida"
+          : texto("CNH", "CNH aprovada e dentro da validade"),
+        situacao: situacaoDoc("CNH"),
+      },
+      {
+        texto: texto("CRLV", "CRLV aprovado"),
+        situacao: situacaoDoc("CRLV"),
+      }
+    );
+  }
   return itens;
 }
 
@@ -561,12 +567,17 @@ export default function EntregadoresAdmin() {
   }
 
   const pend = selecionado ? pendencias(selecionado) : [];
-  const enviados = selecionado?.documentos.length ?? 0;
+  const documentosVisiveis = selecionado
+    ? selecionado.tipoVeiculo === "Bike"
+      ? selecionado.documentos.filter((documento) => documento.tipo === "Selfie")
+      : selecionado.documentos
+    : [];
+  const enviados = documentosVisiveis.length;
   const tiposObrigatorios = selecionado ? documentosExigidos(selecionado) : [];
   const tiposDocumentosVisiveis: TipoDocumentoTela[] = selecionado
     ? [
         ...tiposObrigatorios,
-        ...selecionado.documentos
+        ...documentosVisiveis
           .map((documento) => documento.tipo)
           .filter((tipo) => !tiposObrigatorios.includes(tipo as TipoDocumento)),
       ]
@@ -766,7 +777,7 @@ export default function EntregadoresAdmin() {
                   <div className={styles.documentos}>
                     {tiposDocumentosVisiveis.map((tipo) => {
                       const nome = nomeTipoDocumento(tipo);
-                      const d = selecionado.documentos.find((x) => x.tipo === tipo);
+                      const d = documentosVisiveis.find((x) => x.tipo === tipo);
                       if (!d) {
                         return (
                           <article key={tipo} className={`${styles.documento} ${styles.documentoFaltando}`}>
