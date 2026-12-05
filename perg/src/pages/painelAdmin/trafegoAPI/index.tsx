@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/services/api";
-import type { TrafegoApiResponse } from "@/types/trafegoAPI";
+import type { TrafegoApiResponse } from "@/@types/trafegoAPI";
 import styles from "./trafegoAPI.module.css";
 
 import {
@@ -67,6 +67,7 @@ export default function TrafegoAPI() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
+
 
   useEffect(() => {
     let cancelado = false;
@@ -311,6 +312,7 @@ export default function TrafegoAPI() {
                     dataKey="horario"
                     tickFormatter={formatarHorario}
                     angle={-45}
+                    fontFamily="var(--fonte-texto)"
                     textAnchor="end"
                     height={55}
                     tick={{
@@ -352,9 +354,11 @@ export default function TrafegoAPI() {
                     verticalAlign="bottom"
                     align="center"
                     iconType="plainline"
+                    
                     wrapperStyle={{
                       color: "#c2d0d0",
-                      fontSize: 12,
+                      fontSize: 13,
+                      fontFamily:"var(--fonte-titulo)",
                       paddingTop: 8,
                     }}
                   />

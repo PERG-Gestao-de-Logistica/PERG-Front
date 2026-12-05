@@ -4,10 +4,24 @@
   min-width: 0;
   height: 100%;
   min-height: 0;
+  gap: var(--espacamento-lg);
   flex-direction: column;
-  overflow: hidden;
   color: var(--cor-texto-branco);
   box-sizing: border-box;
+}
+
+.paginaEntregadores,
+.listaFila,
+.conteudoDetalhe {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-secundaria-verde) transparent;
+}
+
+.paginaEntregadores::-webkit-scrollbar-thumb,
+.listaFila::-webkit-scrollbar-thumb,
+.conteudoDetalhe::-webkit-scrollbar-thumb {
+  background-color: var(--cor-secundaria-verde);
+  border-radius: 999px;
 }
 
 /* ----- Aviso depois de cada decisão ----- */
@@ -63,6 +77,7 @@
     opacity: 0;
     transform: translateY(-6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -308,8 +323,8 @@
 .vazio,
 .detalheVazio {
   margin: auto;
-  color: var(--cor-texto-secundario);
-  font-family: var(--fonte-texto);
+  color: var(--cor-texto-branco);
+  font-family: var(--fonte-titulo);
   text-align: center;
 }
 
@@ -647,7 +662,8 @@ button.miniatura:disabled,
 }
 
 /* Notebook e telas menores: altura natural e rolagem da página (igual às outras telas do admin) */
-@media (max-width: 1200px), (max-height: 700px) {
+@media (max-width: 1200px),
+(max-height: 700px) {
   .paginaEntregadores {
     height: auto;
     overflow: visible;

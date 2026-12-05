@@ -4,7 +4,7 @@
   height: 100%;
   min-height: 0;
   flex-direction: column;
-  gap: var(--espacamento-md);
+  gap: var(--espacamento-lg);
   overflow: hidden;
   color: var(--cor-texto-branco);
   font-family: var(--fonte-texto);
@@ -13,40 +13,41 @@
 
 .indicadores {
   display: grid;
-  flex: 0 0 auto;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: var(--espacamento-sm);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  gap: var(--espacamento-lg);
 }
 
 .indicador {
-  display: flex;
   min-width: 0;
-  min-height: 5.75rem;
+  display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--espacamento-xs);
-  padding: var(--espacamento-sm) var(--espacamento-md);
+  justify-content: space-between;
+  gap: var(--espacamento-sm);
+  background-color: var(--cor-primaria-profunda);
   border: var(--largura-borda) solid var(--cor-primaria-secundaria);
   border-radius: var(--raio-padrao);
-  background-color: var(--cor-primaria-profunda);
+  padding: var(--espacamento-md) var(--espacamento-lg);
   box-shadow: var(--sombra-interna-destaque);
 }
 
 .indicadorTitulo {
-  overflow: hidden;
-  color: var(--cor-texto-secundario);
-  font-family: var(--fonte-texto);
+  margin: 0;
+  font-family: var(--fonte-titulo);
   font-size: var(--tamanho-texto);
-  font-weight: var(--peso-medio);
+  color: var(--cor-texto-secundario);
+  font-weight: var(--peso-regular);
   text-overflow: ellipsis;
   white-space: nowrap;
+  overflow: hidden;
 }
 
 .indicadorNumero {
-  font-family: var(--fonte-titulo);
-  font-size: var(--tamanho-titulo-secao);
+  font-size: var(--tamanho-subtitulo);
   font-weight: var(--peso-negrito);
-  line-height: var(--altura-linha-titulo);
+  line-height: 1;
+  color: var(--cor-texto-branco);
 }
 
 .abertos {
@@ -375,8 +376,8 @@
   grid-template-areas: "acao";
 }
 
-.painelAcoes > .acaoResolver,
-.painelAcoes > .formAtribuicao {
+.painelAcoes>.acaoResolver,
+.painelAcoes>.formAtribuicao {
   grid-area: acao;
   transition:
     opacity 0.3s ease,
@@ -384,21 +385,21 @@
     visibility 0s linear 0.3s;
 }
 
-.painelAcoes > .acaoResolver {
+.painelAcoes>.acaoResolver {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transform: translateX(0.75rem);
 }
 
-.painelAtribuido > .formAtribuicao {
+.painelAtribuido>.formAtribuicao {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transform: translateX(-0.75rem);
 }
 
-.painelAtribuido > .acaoResolver {
+.painelAtribuido>.acaoResolver {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
@@ -406,7 +407,7 @@
   transition-delay: 0s;
 }
 
-.painelAtribuido > .formAtribuicao {
+.painelAtribuido>.formAtribuicao {
   transition-delay: 0s, 0s, 0.3s;
 }
 
@@ -528,12 +529,12 @@
   border: var(--largura-borda) solid var(--cor-primaria-secundaria);
   border-radius: var(--raio-pequeno);
   background-color: var(--cor-primaria-profunda);
-  font-family: var(--fonte-texto);
-  font-size: var(--tamanho-texto-auxiliar);
+  font-size: var(--tamanho-textor);
+  font-family: var(--fonte-titulo);
 }
 
 .mensagemEstado {
-  color: var(--cor-texto-secundario);
+    color: var(--cor-texto-branco);
 }
 
 .mensagemErro {
@@ -558,7 +559,8 @@
 }
 
 /* Notebook and smaller layouts use natural page height and vertical scrolling. */
-@media (max-width: 1200px), (max-height: 700px) {
+@media (max-width: 1200px),
+(max-height: 700px) {
   .paginaAlertas {
     height: auto;
     min-height: 0;
@@ -639,8 +641,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .painelAcoes > .acaoResolver,
-  .painelAcoes > .formAtribuicao {
+
+  .painelAcoes>.acaoResolver,
+  .painelAcoes>.formAtribuicao {
     transition: none;
     transform: none;
   }

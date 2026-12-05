@@ -9,7 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { api } from "@/services/api";
-import type { ProcessamentoApi } from "@/types/processamento";
+import type { ProcessamentoApi } from "@/@types/processamento";
 import styles from "./processamento.module.css";
 
 function mensagemErro(erro: unknown) {
@@ -281,4 +281,4 @@ export default function Processamento() {
       </section>
     </main>
   );
-}
+}

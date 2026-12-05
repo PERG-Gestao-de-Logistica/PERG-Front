@@ -5,7 +5,6 @@ export default function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={styles.logoContainer}>
-
         <Link href="/#inicio" aria-label="Voltar ao topo">
           <img
             src="/assets/logos/c5Verde.png"
@@ -13,11 +12,6 @@ export default function Footer() {
             className={styles.logo}
           />
         </Link>
-        <img
-          src="/assets/logos/c5Verde.png"
-          alt="Logo C5 Solutions"
-          className={styles.logo}
-        />
       </div>
 
       <div className={styles.information}>

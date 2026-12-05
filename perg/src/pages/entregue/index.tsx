@@ -1,6 +1,6 @@
 
-import HeaderRastreio from "@/components/headerRastreio";
-import Footer from "@/components/footer";
+import HeaderRastreio from "@/components/componentesNavegador/headerRastreio/headerRastreio";
+import Footer from "@/components/componentesNavegador/footer/footer";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { rastreioService } from "@/services/rastreioService";

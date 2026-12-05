@@ -48,7 +48,7 @@
 
 .mensagemEstado {
   padding: var(--espacamento-sm);
-  color: var(--cor-texto-secundario);
+  color: var(--cor-superficie-branca);
   text-align: center;
 }
 
@@ -61,9 +61,10 @@
 
 .indices {
   display: grid;
-  flex: 0 0 auto;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--espacamento-md);
+  width: 100%;
+  min-width: 0;
+  gap: var(--espacamento-lg);
 }
 
 .conteudo{
@@ -79,16 +80,15 @@
 
 
 .indicador {
-  display: flex;
   min-width: 0;
-  min-height: 5.75rem;
+  display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--espacamento-xs);
-  padding: var(--espacamento-sm) var(--espacamento-md);
+  justify-content: space-between;
+  gap: var(--espacamento-sm);
+  background-color: var(--cor-primaria-profunda);
   border: var(--largura-borda) solid var(--cor-primaria-secundaria);
   border-radius: var(--raio-padrao);
-  background-color: var(--cor-primaria-profunda);
+  padding: var(--espacamento-md) var(--espacamento-lg);
   box-shadow: var(--sombra-interna-destaque);
 }
 
@@ -104,7 +104,7 @@
 .indicadorNumero {
   color: var(--cor-texto-branco); 
   font-family: var(--fonte-titulo);
-  font-size: var(--tamanho-titulo-secao);
+  font-size: var(--tamanho-subtitulo);
   font-weight: var(--peso-semi-negrito);
   line-height: var(--altura-linha-titulo);
 }
@@ -247,6 +247,15 @@
   flex: 1;
 }
 
+.graficoVisual,
+.graficoVisual text,
+.graficoVisual tspan,
+.graficoVisual .recharts-text,
+.graficoVisual .recharts-legend-item-text,
+.recharts-tooltip-wrapper {
+  font-family: var(--font-text), var(--fonte-texto), sans-serif !important;
+}
+
 .grafico h2 {
   margin-bottom: var(--espacamento-md);
   color: var(--cor-texto-branco);
@@ -260,6 +269,7 @@
   font-family: var(--fonte-titulo);
   font-size: var(--tamanho-titulo-card);
 }
+
 
 .cabecalhoEndpoints {
   display: flex;

@@ -1,39 +1,11 @@
-export type StatusPedidoRastreio =
-  | "Novo"
-  | "Roteirizado"
-  | "EmRota"
-  | "Entregue"
-  | "Ocorrencia"
-  | "Cancelado";
+export type StatusPedido = "Novo" | "Roteirizado" | "EmRota" | "Entregue" | "Ocorrencia" | "Cancelado";
 
-export type ModalidadePedidoRastreio = "MesmoDia" | "Agendada" | "Retirada";
-
-export interface EntregadorRastreio {
-  nome: string | null;
-  veiculoTipo: string | null;
-  veiculoModelo: string | null;
-  veiculoPlaca: string | null;
-  notaMedia: number | null;
-  totalEntregas: number;
-}
-
-export interface PosicaoEntregadorRastreio {
-  latitude: number;
-  longitude: number;
-  atualizadaEm: string;
-}
-
-export interface RastreioEvento {
-  descricao: string | null;
-  statusNovo: StatusPedidoRastreio;
-  ocorridoEm: string;
-}
-
-export interface LerRastreio {
+// GET /api/Rastreio/{token}: o que o cliente final vê pelo link
+export interface Rastreio {
   numeroPedido: number;
-  nomeLoja: string | null;
-  status: StatusPedidoRastreio;
-  modalidade: ModalidadePedidoRastreio;
+  nomeLoja: string;
+  status: StatusPedido;
+  modalidade: "MesmoDia" | "Agendada" | "Retirada";
   logradouro: string | null;
   numero: string | null;
   complemento: string | null;
@@ -56,5 +28,5 @@ export interface LerRastreio {
   pinEntrega: string | null;
   entregasAntes: number | null;
   posicaoEntregador: { latitude: number; longitude: number; atualizadaEm: string } | null;
-  eventos: { descricao: string; statusNovo: StatusPedidoRastreio | null; ocorridoEm: string }[];
+  eventos: { descricao: string; statusNovo: StatusPedido | null; ocorridoEm: string }[];
 }

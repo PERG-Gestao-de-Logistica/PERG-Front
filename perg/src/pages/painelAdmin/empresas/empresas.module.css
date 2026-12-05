@@ -67,7 +67,7 @@
 }
 
 .informacao .erro {
-  color: var(--cor-status-ocorrencia, #d94333);
+  color: var(--cor-perigo, #d94333);
 }
 
 

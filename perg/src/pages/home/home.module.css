@@ -1,16 +1,3 @@
-/* =========================================================
-   HOME / PERG
-   Organização:
-   1. Estrutura das seções
-   2. Conteúdo geral, títulos e textos
-   3. Seção Como funciona
-   4. Cards e planos
-   5. Banner institucional
-   6. Responsividade
-   ========================================================= */
-
-/* ---------- Estrutura das seções ---------- */
-
 .page .primeiroContainer,
 .page .segundoContainer,
 .page .terceiroContainer,
@@ -18,12 +5,16 @@
 .page .sextoContainer {
   width: 100%;
   min-height: calc(100vh - 72px);
+  padding: var(--espacamento-pagina);
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.page .primeiroContainer,
+.page .primeiroContainer {
+  background-color: var(--cor-superficie-branca);
+}
+
 .page .segundoContainer,
 .page .quintoContainer {
   background-color: var(--cor-fundo-claro);
@@ -76,25 +67,31 @@
 
 .page .imagemHome img {
   display: block;
-  width: 100%;
-  max-width: 520px;
+  width: 75%;
+  max-width: 360px;
   height: auto;
   object-fit: contain;
 }
 
 .page .textoHomeProblema {
   text-align: end;
+  align-items: flex-end;
+}
+
+.page .textoHomeProblema .subtituloVerdeEscuro {
+  align-self: flex-end;
+  text-align: right;
 }
 
 /* ---------- Títulos e textos gerais ---------- */
 
 .page .tituloPrincipal {
-  font-size: var(--tamanho-titulo-principal);
+  font-size: calc(var(--tamanho-titulo-principal) + 1rem);
   line-height: 1.2;
 }
 
 .page h2.tituloPrincipal {
-  font-size: var(--tamanho-subtitulo);
+  font-size: calc(var(--tamanho-titulo-principal) - 0.25rem);
 }
 
 .page .tituloPrincipal span {
@@ -109,7 +106,11 @@
 }
 
 .page h2.tituloPrincipalBranco {
-  font-size: var(--tamanho-subtitulo);
+  font-size: calc(var(--tamanho-subtitulo) + 0.5rem);
+}
+
+.page h3.tituloPrincipalBranco {
+  font-size: calc(var(--tamanho-subtitulo) + 0.25rem);
 }
 
 .page .tituloPrincipalBranco {
@@ -123,7 +124,7 @@
 .page .texto {
   color: var(--cor-primaria-verde-escuro);
   font-family: var(--fonte-texto);
-  font-size: var(--tamanho-texto);
+  font-size: calc(var(--tamanho-texto) + 0.25rem);
   font-weight: 400;
   line-height: 1.5;
 }
@@ -136,7 +137,7 @@
   line-height: 1.5;
 }
 
-.page .textoVerdeEscuro{
+.page .textoVerdeEscuro {
   color: var(--cor-verde-destaque);
   font-family: var(--fonte-texto);
 }
@@ -147,6 +148,24 @@
   font-size: var(--tamanho-texto);
   font-weight: 400;
   line-height: 1.5;
+}
+
+.page .tituloSub {
+  margin: 0;
+  color: var(--cor-primaria-verde-escuro);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-subtitulo);
+  font-weight: var(--peso-semi-negrito);
+  line-height: 1.25;
+}
+
+.page .botaoMinimizar {
+  cursor: pointer;
+}
+
+.page .areaTextoNona {
+  justify-content: center;
+  gap: var(--espacamento-md);
 }
 
 /* ---------- Botões da primeira seção ---------- */
@@ -218,10 +237,12 @@
   width: 100%;
   max-width: 230px;
   text-align: center;
+  gap: var(--espacamento-sm);
 }
 
 .page .etapaItem img {
-  max-width: 100%;
+  width: 30%;
+  max-width: 100px;
   height: auto;
   object-fit: contain;
 }
@@ -246,16 +267,62 @@
 
 .page .partePreco {
   display: flex;
-  min-width: 0;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: right;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.page .partePreco > p,
+.page .rotuloPreco {
+  margin: 0;
+  padding: 0;
+  color: var(--cor-texto-secundario);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.page .precoArea {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-end;
+  width: fit-content;
+  gap: var(--espacamento-sm); 
+}
+
+.page .precoArea .tituloSub,
+.page .precoArea h3 {
+  margin: 0;
+  padding: 0;
+  color: var(--cor-primaria-verde-escuro);
+  font-size: calc(var(--tamanho-subtitulo) + 0.1rem);
+  font-weight: var(--peso-negrito);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.page .precoArea > p,
+.page .periodoPreco {
+  margin: 0;
+  padding: 0;
+  color: var(--cor-texto-secundario);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .page .textoInicial {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0;
+  gap: var(--espacamento-md);
   text-align: start;
 }
 
@@ -265,9 +332,11 @@
   justify-content: center;
   width: fit-content;
   padding: 9px 24px;
-  border-radius: 10px;
+  border-radius: var(--raio-pequeno);
   background-color: var(--cor-fundo-input);
   text-align: center;
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--tamanho-subtitulo) - 0.25rem);
 }
 
 .page .cards {
@@ -285,8 +354,15 @@
   min-width: 0;
   min-height: 340px;
   padding: 18px;
-  border-radius: 10px;
+  border-radius: var(--raio-pequeno);
   background-color: var(--cor-fundo-input);
+  transition: var(--transicao-padrao);
+}
+
+.page .card:hover {
+  border: 1px solid var(--cor-verde-destaque);
+  box-shadow: var(--sombra-card);
+  transform: translateY(-4px);
 }
 
 .page .cardTopo {
@@ -310,7 +386,19 @@
   background-color: var(--cor-verde-destaque);
   color: var(--cor-primaria-verde-escuro);
   font-size: var(--tamanho-titulo-card);
-  font-weight: 600;
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-semi-negrito);
+}
+
+.page .cardTopo .rotuloPreco,
+.page .cardTopo .periodoPreco {
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--cor-texto-secundario);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto-auxiliar);
+  font-weight: 500;
 }
 
 .page .card h2.tituloPrincipal {
@@ -337,7 +425,7 @@
   gap: 12px;
   width: 100%;
   margin-top: 14px;
-  margin-bottom: 18px;
+  margin-bottom: var(--espacamento-md);
 }
 
 .page .funcao {
@@ -436,14 +524,6 @@
 
 /* ---------- Sétima seção: planos ---------- */
 
-.page .precoArea {
-  display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .page .espacamentoTexto {
   gap: 12px;
   color: var(--cor-primaria-verde-escuro);
@@ -531,9 +611,9 @@
 .page .tituloFaq {
   color: var(--cor-primaria-verde-escuro);
   font-family: var(--fonte-titulo);
-  font-size: var(--tamanho-titulo-principal);
+  font-size: calc(var(--tamanho-titulo-principal) - 0.25rem);
   font-weight: 700;
-  margin: 0 0 15px;
+  margin: 0 0 var(--espacamento-xxl);
 }
 
 /* Lista de perguntas */
@@ -541,35 +621,30 @@
 .page .listaPerguntas {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--espacamento-lg);
 }
 
 /* Card */
 
 .page .cardFaq {
   width: 100%;
-  padding: 15px;
+  padding: var(--espacamento-md);
   box-sizing: border-box;
-
   background-color: var(--cor-superficie-branca);
   border: var(--largura-borda) solid var(--cor-borda);
   border-radius: 13px;
-
   box-shadow: var(--sombra-card);
 }
 
 .page .cardFaqMinimizado {
   width: 100%;
-  padding: 18px;
+  padding: var(--espacamento-md);
   box-sizing: border-box;
-
   background-color: var(--cor-superficie-branca);
   border: var(--largura-borda) solid var(--cor-borda);
-  border-radius: 13px;
-
+  border-radius: var(--raio-pequeno);
   box-shadow: var(--sombra-card);
 }
-
 
 /* Pergunta e botão */
 
@@ -578,20 +653,20 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: var(--espacamento-sm);
 }
 
 .page .textoFaq {
   color: var(--cor-primaria-verde-escuro);
   font-family: var(--fonte-titulo);
-  font-size: var(--tamanho-titulo-card);
-  font-weight: 700;
+  font-size: calc(var(--tamanho-titulo-card) + 0.25rem);
+  font-weight: var(--peso-negrito);
   margin: 0;
 }
 
 .page .faqToggle {
-  width: 26px;
-  height: 26px;
+  width: 35px;
+  height: 35px;
   padding: 0;
   border: none;
   background: transparent;
@@ -611,7 +686,7 @@
 .page .respostaFaq {
   color: var(--cor-texto-secundario);
   font-family: var(--fonte-texto);
-  font-size: var(--tamanho-texto);
+  font-size: calc(var(--tamanho-texto) + 0.25rem);
   font-weight: 400;
   line-height: 1.4;
   margin: 8px 0 0;
@@ -625,25 +700,25 @@
   flex-direction: column;
   align-items: center;
   gap: var(--espacamento-sm);
-  padding: var(--espacamento-xxl);
+  padding: var(--espacamento-xl);
   min-height: 45vh;
   background-color: var(--cor-primaria-verde-escuro);
   width: min(100%, 62.5rem);
   margin: 0 auto;
   text-align: center;
   margin-top: 5%;
-  border-radius: 20px;
+  border-radius: var(--raio-padrao);
 }
 
 .page .areaTextoNona h2 {
   margin: 0 0 2px;
   font-size: var(--tamanho-titulo-principal);
-  font-weight: 700;
+  font-weight: var(--peso-negrito);
   line-height: 1.25;
 }
 
 .page .areaTextoNona p {
-  margin: 0;
+  margin: var(--espacamento-md);
   font-size: var(--tamanho-texto);
   font-weight: 300;
   line-height: 1.4;
@@ -694,10 +769,10 @@
 
 @media (max-width: 768px) {
   .page .primeiroContainer,
-.page .segundoContainer,
-.page .terceiroContainer,
-.page .quintoContainer,
-.page .sextoContainer {
+  .page .segundoContainer,
+  .page .terceiroContainer,
+  .page .quintoContainer,
+  .page .sextoContainer {
     min-height: auto;
   }
 
@@ -708,7 +783,7 @@
   }
 
   .page .textoHome,
-.page .imagemHome {
+  .page .imagemHome {
     width: 100%;
   }
 
@@ -717,6 +792,12 @@
   }
 
   .page .textoHomeProblema {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .page .textoHomeProblema .subtituloVerdeEscuro {
+    align-self: flex-start;
     text-align: left;
   }
 
@@ -766,12 +847,10 @@
     width: 58%;
   }
 
-    .page .conteudoNonoContainer {
+  .page .conteudoNonoContainer {
     width: 90%;
   }
-
 }
-
 
 /* ---------- Celulares ---------- */
 
@@ -823,10 +902,6 @@
     padding: 24px 18px;
   }
 
-  .page .precoArea {
-    align-items: center;
-  }
-
   .page .conteudoOitavoContainer {
     flex-direction: column;
     justify-content: center;
@@ -851,23 +926,20 @@
     font-size: var(--tamanho-texto);
   }
 
-    .page .conteudoNonoContainer {
+  .page .conteudoNonoContainer {
     width: 92%;
   }
 
   .page .cardFaq {
     padding: 12px;
   }
-
 }
-
-
 
 /* ---------- Celulares muito estreitos ---------- */
 
 @media (max-width: 360px) {
   .page .conteudoHome,
-.page .conteudoQuintoContainer {
+  .page .conteudoQuintoContainer {
     width: 92%;
   }
 

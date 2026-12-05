@@ -5,9 +5,9 @@ import { iniciais } from "@/utils/painel";
 import { CSSProperties } from "react";
 
 export const STATUS_CORES: Record<StatusTipo, string> = {
-  normal: "#03BFB5",
-  atencao: "#d6a00b",
-  alerta: "#ff0404",
+  normal: "var(--cor-sucesso)",
+  atencao: "var(--cor-aviso)",
+  alerta: "var(--cor-perigo)",
 };
 
 const formatadorNumero = new Intl.NumberFormat("pt-BR");

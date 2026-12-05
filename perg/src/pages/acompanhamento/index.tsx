@@ -6,8 +6,8 @@ import { usePosicaoTempoReal } from "@/hooks/usePosicaoTempoReal";
 import { rastreioService } from "@/services/rastreioService";
 import type { Rastreio } from "@/@types/rastreio";
 import { avaliacaoEntregador, aviso, descricaoVeiculo, enderecoRua, hora, horaDoStatus, nomeModalidade, previsao } from "@/utils/rastreio";
-import HeaderRastreio from "@/components/headerRastreio";
-import Footer from "@/components/footer";
+import HeaderRastreio from "@/components/componentesNavegador/headerRastreio/headerRastreio";
+import Footer from "@/components/componentesNavegador/footer/footer";
 import styles from "./acompanhamento.module.css";
 
 // ======================================
@@ -21,6 +21,7 @@ const ICONES = {
   emEntrega: "/assets/images/caminhao-rapido-icone.png",
   entregue: "/assets/images/entregue-icone.png",
 
+  
   entregador: "/assets/images/entregador.png",
   veiculo: "/assets/images/veiculo-icone.png",
   telefone: "/assets/images/telefone-icone.png",

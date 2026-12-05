@@ -1,7 +1,6 @@
 import type { SegmentoEmpresa } from "@/@types/autenticacao";
 import type { TipoVeiculo } from "@/@types/painel";
 
-// GET /api/Empresas/eu
 export interface ConfiguracaoEmpresa {
   id: string;
   cnpj: string;
@@ -117,5 +116,21 @@ export interface EmpresasResumo {
   requisicoes: number;
   pedidos: number | null;
   errosMedia: number;
+}
+
+export interface EmpresaAtencao {
+  empresaId: string;
+  nome: string | null;
+  plano: string | null;
+  motivo: string | null;
+  indicador: string | null;
+  saude: string | null;
+}
+
+export interface EmpresasAtencao {
+  totalEmpresasAtivas: number;
+  semProblemas: number;
+  comAtencao: number;
+  itens: EmpresaAtencao[] | null;
 }
 

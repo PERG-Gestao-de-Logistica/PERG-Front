@@ -1,2 +1,12 @@
-// A raiz do site abre a landing page (a mesma de /home)
-export { default } from "./home";
+export async function getServerSideProps() {
+  return {
+    redirect: {
+      destination: "/home",
+      permanent: false,
+    },
+  };
+}
+
+export default function Index() {
+  return null;
+}

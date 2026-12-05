@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { api } from "@/services/api";
-import type { AlertaResumoApi, ListaAlertasApi } from "@/types/alerta";
+import { BsBuildingsFill } from "react-icons/bs";
+import type { AlertaResumoApi, ListaAlertasApi } from "@/@types/alerta";
 import type {
   EmpresasAtencaoApi,
   ServicosApiResponse,
-} from "@/types/visaoGeral";
+} from "@/@types/visaoGeral";
 import styles from "./visaoGeralAdmin.module.css";
 
 function formatarNumero(valor: number) {
@@ -377,12 +378,8 @@ export default function VisaoGeralAdmin() {
 
           <article className={styles.cardResumo}>
             <div className={styles.resumoArea}>
-              <Image
-                src="/assets/images/empresas.png"
-                alt="Ilustração de empresas"
-                width={100}
-                height={100}
-                className={styles.imagemResumo}
+              <BsBuildingsFill
+                className={styles.empresa}
               />
 
               <div className={styles.resumoTexto}>

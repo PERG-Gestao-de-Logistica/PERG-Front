@@ -19,7 +19,7 @@ export default function CardEmpresa({ empresas = [], carregando = false }: Props
         <h4 className={styles.colunaCentral}>STATUS</h4>
       </header>
 
-      {carregando && <p className={styles.mensagemVazia}>Carregando...</p>}
+      {carregando && <p className={styles.mensagemVazia}>Carregando empresas...</p>}
       {!carregando && empresas.length === 0 && <p className={styles.mensagemVazia}>Nenhuma empresa encontrada.</p>}
 
       <ul className={styles.lista}>

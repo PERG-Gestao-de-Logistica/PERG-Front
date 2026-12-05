@@ -2,35 +2,26 @@ import { ReactNode } from "react";
 import { useRouter } from "next/router";
 import MenuAdmin from "@/components/componentesAdmin/menuAdmin/menuAdmin";
 import CabecalhoAdmin from "@/components/componentesAdmin/cabecalhoAdmin/cabecalhoAdmin";
-import styles from "./LayoutAdmin.module.css"
+import styles from "./LayoutAdmin.module.css";
 
 interface LayoutEmpresaProps {
   children: ReactNode;
 }
 
-export default function LayoutEmpresa({
+export default function LayoutAdmin({
   children,
 }: LayoutEmpresaProps) {
-  const { pathname } = useRouter();
-  const paginaFixa = [
-    "/painelAdmin/visaoGeral",
-    "/painelAdmin/trafegoAPI",
-    "/painelAdmin/processamento",
-    "/painelAdmin/alertas",
-    "/painelAdmin/entregadores",
-  ].includes(pathname);
-
   return (
-    <div className={`${styles.layout} ${paginaFixa ? styles.layoutFixa : ""}`}>
+    <div className={styles.layout}>
       <MenuAdmin />
 
-      <div className={`${styles.conteudo} ${paginaFixa ? styles.conteudoFixo : ""}`}>
-        <CabecalhoAdmin />
+      <div className={styles.conteudo}>
+        <CabecalhoAdmin/>
 
-        <main className={`${styles.main} ${paginaFixa ? styles.mainFixo : ""}`}>
+        <main className={styles.main}>
           {children}
         </main>
       </div>
     </div>
   );
-}
+} 
