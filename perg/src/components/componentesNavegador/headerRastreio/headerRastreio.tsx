@@ -13,7 +13,7 @@ export default function HeaderRastreio() {
         />
 
         <div className={styles.actions}>
-          <Link href="/navegador/acompanharEntrega">
+          <Link href="/navegador/rastreamento">
             <Button variant="texto">Acompanhe sua entrega</Button>
           </Link>
         </div>

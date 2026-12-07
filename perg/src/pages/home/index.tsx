@@ -290,7 +290,7 @@ export default function Home() {
                 variant="verde-destaque"
                 size="medio"
                 fullWidth
-                href="/app-motorista"
+                href="#solucoes"
               >
                 Ver App →
               </Button>
@@ -468,7 +468,7 @@ export default function Home() {
                 variant="principal"
                 size="medio"
                 fullWidth
-                href={CADASTRO}
+                href={`${CADASTRO}?plano=standard`}
               >
                 Assinar o Standard →
               </Button>
@@ -526,7 +526,7 @@ export default function Home() {
                 variant="principal"
                 size="medio"
                 fullWidth
-                href={CADASTRO}
+                href={`${CADASTRO}?plano=professional`}
               >
                 Assinar o Professional →
               </Button>
@@ -583,7 +583,7 @@ export default function Home() {
                 variant="secundario"
                 size="medio"
                 fullWidth
-                href="mailto:contato@c5solutions.com.br?subject=Plano%20Enterprise%20PERG"
+                href="mailto:perg.c5solutions@gmail.com?subject=Plano%20Enterprise%20PERG"
               >
                 Falar com Consultor
               </Button>

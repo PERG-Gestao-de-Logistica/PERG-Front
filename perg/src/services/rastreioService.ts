@@ -8,7 +8,6 @@ export const rastreioService = {
 // Aceita o código puro ou o link inteiro do e-mail (.../rastreio/CODIGO)
 export function extrairToken(texto: string) {
   const limpo = texto.trim();
-  const marcador = "/rastreamento/";
-  const i = limpo.indexOf(marcador);
-  return (i >= 0 ? limpo.slice(i + marcador.length) : limpo).split(/[?#]/)[0];
+  const achado = limpo.match(/\/(?:rastreio|rastreamento)\/([^/?#]+)/);
+  return (achado ? achado[1] : limpo).split(/[?#]/)[0];
 }

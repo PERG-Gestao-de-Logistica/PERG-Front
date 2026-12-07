@@ -1,6 +1,9 @@
-import EmConstrucao from "@/components/emConstrucao";
-
-// Tela ainda não feita: substituir este arquivo inteiro quando a tela existir
+// Tela ainda não feita (fora do menu). Substituir este arquivo quando a tela existir.
 export default function Infraestrutura() {
-  return <EmConstrucao titulo="Infraestrutura" />;
+  return (
+    <main style={{ padding: "2rem" }}>
+      <h1>Infraestrutura</h1>
+      <p>Em construção.</p>
+    </main>
+  );
 }
