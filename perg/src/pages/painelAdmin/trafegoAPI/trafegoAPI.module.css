@@ -162,7 +162,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--cor-primaria-verde-escuro) var(--cor-primaria-secundaria);
+  scrollbar-color: var(--cor-secundaria-verde) transparent;
   padding-right: 10px;
 }
 

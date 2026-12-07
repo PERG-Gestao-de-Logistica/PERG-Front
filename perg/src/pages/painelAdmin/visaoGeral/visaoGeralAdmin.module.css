@@ -71,7 +71,6 @@
 .cardResumo {
   display: flex;
   min-width: 0;
-  height: auto;
   min-height: 0;
   flex-direction: column;
   align-self: stretch;
@@ -81,18 +80,7 @@
   border-radius: var(--raio-padrao);
   background-color: var(--cor-primaria-profunda);
   box-shadow: var(--sombra-interna-destaque);
-}
-
-.cardEmpresas,
-.cardServicos,
-.cardAlertas {
-  scrollbar-gutter: thin;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: var(--cor-secundaria-verde) transparent;
+  box-sizing: border-box;
 }
 
 .cardResumo {
@@ -101,16 +89,34 @@
   text-align: center;
 }
 
+/* Scroll padronizado apenas nas áreas internas roláveis */
+.empresasLinhas,
+.listaServicos,
+.areaCard {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding-right: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-secundaria-verde) transparent;
+}
+
 /* ========================================== */
 /* 4. CABEÇALHOS DOS CARDS */
 /* ========================================== */
 
 .cabecalho_visao {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacamento-sm);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .cabecalho_visao h1 {
@@ -128,6 +134,7 @@
 .atualizadoAgora {
   color: var(--cor-verde-destaque);
   font-size: 12px;
+  white-space: nowrap;
 }
 
 /* ========================================== */
@@ -139,26 +146,17 @@
 }
 
 .cardEmpresas .cabecalho_visao {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: nowrap;
-  gap: var(--espacamento-sm);
   margin-bottom: 12px;
 }
 
 .cardEmpresas .cabecalho_visao h1 {
   min-width: 0;
-  font-size: var(--tamanho-titulo-card);
-  font-weight: var(--peso-semi-negrito);
 }
 
 .cardEmpresas .cabecalho_visao a {
   flex-shrink: 0;
-  font-size: var(--tamanho-texto-auxiliar);
 }
-
-/* Grade das colunas e registros */
 
 .colunas,
 .linha {
@@ -169,7 +167,8 @@
 }
 
 .colunas {
-  padding: 0 0 7px;
+  flex-shrink: 0;
+  padding: 0 4px 7px 0;
   border-bottom: 1px solid color-mix(
     in srgb,
     var(--cor-verde-destaque) 20%,
@@ -186,23 +185,6 @@
   white-space: nowrap;
 }
 
-/* Área de registros */
-
-.empresasLinhas {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  max-height: none;
-  padding-right: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--cor-primaria-verde-escuro)
-    var(--cor-primaria-secundaria);
-}
-
-/* Linhas das empresas */
-
 .linha {
   min-height: 48px;
   padding: 8px 0;
@@ -217,16 +199,12 @@
   border-bottom: none;
 }
 
-/* Identificação da empresa */
-
 .empresa {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 6px;
 }
-
-/* Avatar */
 
 .avatar {
   display: flex;
@@ -242,8 +220,6 @@
   font-size: var(--tamanho-texto-auxiliar);
   font-weight: var(--peso-semi-negrito);
 }
-
-/* Nome e plano */
 
 .area_empresa {
   display: flex;
@@ -268,8 +244,6 @@
   line-height: 1.2;
 }
 
-/* Motivo e indicador */
-
 .motivo,
 .indicador {
   min-width: 0;
@@ -288,8 +262,6 @@
 .indicador {
   color: #6cceca;
 }
-
-/* Saúde da empresa */
 
 .saudeRisco,
 .saudeAtencao,
@@ -320,8 +292,6 @@
   color: var(--cor-texto-secundario);
 }
 
-/* Seta de navegação */
-
 .seta {
   color: var(--cor-verde-destaque);
   font-family: var(--fonte-texto);
@@ -333,21 +303,6 @@
 /* ========================================== */
 /* 6. CARD - STATUS DOS SERVIÇOS */
 /* ========================================== */
-
-.listaServicos {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.icone {
-  width: 4rem;
-  height: auto;
-  color: var(--cor-verde-destaque);
-  object-fit: contain;
-}
 
 .linhaServico {
   display: grid;
@@ -367,8 +322,6 @@
   border-bottom: none;
 }
 
-/* Nome do serviço */
-
 .nomeServico {
   display: flex;
   min-width: 0;
@@ -382,8 +335,6 @@
   font-size: var(--tamanho-texto);
   text-overflow: ellipsis;
 }
-
-/* Indicadores circulares */
 
 .pontoOnline,
 .pontoDegradado,
@@ -405,8 +356,6 @@
 .pontoIndisponivel {
   background-color: var(--cor-texto-secundario);
 }
-
-/* Status dos serviços */
 
 .statusOnline,
 .statusDegradado,
@@ -436,19 +385,12 @@
 
 .areaCard {
   display: grid;
-  flex: 1;
   width: 100%;
-  min-width: 0;
-  min-height: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: min-content;
   align-content: start;
   gap: 12px;
-  overflow-x: hidden;
-  overflow-y: auto;
 }
-
-/* Cabeçalho */
 
 .cardAlertas .cabecalho_visao {
   flex-wrap: wrap;
@@ -457,15 +399,12 @@
 .cardAlertas .cabecalho_visao h1 {
   min-width: 0;
   flex: 1 1 10rem;
-  font-size: var(--tamanho-titulo-card);
 }
 
 .cardAlertas .cabecalho_visao a {
   flex: 0 0 auto;
   white-space: nowrap;
 }
-
-/* Mini cards */
 
 .mini_card {
   display: flex;
@@ -480,8 +419,6 @@
   background-color: #0a3539;
   box-sizing: border-box;
 }
-
-/* Informações superiores do alerta */
 
 .area_status {
   display: flex;
@@ -499,8 +436,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Badge de severidade */
-
 .estadoBadge {
   flex: 0 0 auto;
   padding: 3px 8px;
@@ -511,8 +446,6 @@
   white-space: nowrap;
 }
 
-/* Título do alerta */
-
 .afetadas_texto {
   margin: var(--espacamento-xs) 0 0;
   color: var(--cor-texto-branco);
@@ -522,8 +455,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Descrição do alerta */
-
 .descricao_texto {
   margin: 0;
   color: var(--cor-texto-secundario);
@@ -531,8 +462,6 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-
-/* Cores de severidade */
 
 .area_status[data-estado="Crítico"] {
   color: #ff6868;
@@ -572,14 +501,6 @@
 /* 8. CARD - RESUMO DE EMPRESAS */
 /* ========================================== */
 
-.cardResumo {
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-/* Área da ilustração e conteúdo */
-
 .resumoArea {
   display: flex;
   width: 100%;
@@ -590,16 +511,12 @@
   text-align: center;
 }
 
-/* Imagem */
-
 .empresa {
   width: 4rem;
   color: var(--cor-verde-destaque);
   height: auto;
   object-fit: contain;
 }
-
-/* Textos */
 
 .resumoTexto {
   margin-top: 0;
@@ -688,22 +605,15 @@
   .cardAlertas,
   .cardResumo {
     min-height: 12rem;
-    overflow: hidden;
   }
 
+  /* Altura uniforme para o scroll interno de todos os cards roláveis */
   .empresasLinhas,
   .listaServicos,
   .areaCard {
-    flex: initial;
-    max-height: 18rem;
-  }
-
-  .empresasLinhas {
-    max-height: 14rem;
-  }
-
-  .areaCard {
-    max-height: 22rem;
+    flex: none;
+    height: 16rem;
+    max-height: 16rem;
   }
 }
 
@@ -712,14 +622,6 @@
 /* ========================================== */
 
 @media (max-width: 1000px) {
-  .cardEmpresas,
-  .cardServicos,
-  .cardAlertas,
-  .cardResumo {
-    width: 100%;
-    box-sizing: border-box;
-  }
-
   .gradeInferior {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -750,16 +652,12 @@
     gap: var(--espacamento-md);
   }
 
-  /* Cards */
-
   .cardEmpresas,
   .cardServicos,
   .cardAlertas,
   .cardResumo {
     padding: 14px;
   }
-
-  /* Empresas */
 
   .cardEmpresas .colunas {
     display: none;
@@ -813,8 +711,6 @@
     overflow-wrap: anywhere;
   }
 
-  /* Identificação das informações */
-
   .motivo::before,
   .indicador::before {
     display: block;
@@ -834,8 +730,6 @@
     font-size: var(--tamanho-texto-auxiliar);
   }
 
-  /* Serviços */
-
   .linhaServico {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--espacamento-sm);
@@ -850,8 +744,6 @@
   .statusIndisponivel {
     font-size: var(--tamanho-texto);
   }
-
-  /* Alertas */
 
   .areaCard {
     grid-template-columns: minmax(0, 1fr);
@@ -868,16 +760,12 @@
 /* ========================================== */
 
 @media (max-width: 480px) {
-  /* Cards */
-
   .cardEmpresas,
   .cardServicos,
   .cardAlertas,
   .cardResumo {
     padding: var(--espacamento-sm);
   }
-
-  /* Empresas */
 
   .cardEmpresas .cabecalho_visao {
     align-items: flex-start;
@@ -908,8 +796,6 @@
     font-size: var(--tamanho-texto);
   }
 
-  /* Cabeçalhos */
-
   .cabecalho_visao {
     align-items: flex-start;
   }
@@ -923,8 +809,6 @@
     font-size: var(--tamanho-texto-auxiliar);
   }
 
-  /* Serviços */
-
   .linhaServico {
     min-height: 2.2rem;
   }
@@ -936,8 +820,6 @@
     width: 10px;
     height: 10px;
   }
-
-  /* Alertas */
 
   .area_status {
     flex-wrap: wrap;
