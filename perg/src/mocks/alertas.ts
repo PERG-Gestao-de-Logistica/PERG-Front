@@ -1,4 +1,4 @@
-import type { Alerta, Incidentes, Detalhes } from "@/types/alerta";
+import type { Alerta, Incidentes, Detalhes } from "@/@types/alerta";
 
 export const alertasExemplo: Alerta[] = [
   {

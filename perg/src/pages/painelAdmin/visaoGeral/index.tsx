@@ -164,7 +164,7 @@ export default function VisaoGeralAdmin() {
           <article className={styles.cardEmpresas}>
             <div className={styles.cabecalho_visao}>
               <h1>Empresas que pedem atenção</h1>
-              <a href="#">Ver todos</a>
+              <Link href="/painelAdmin/empresas">Ver todos</Link>
             </div>
 
             <div className={styles.colunas}>
